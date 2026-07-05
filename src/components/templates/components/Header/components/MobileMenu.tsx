@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 
 import routes from '@configs/routes'
+import { tenant } from '@/configs/tenant.config'
 
 import { useDialogContext } from 'providers/DialogProvider'
 import { useUser } from 'providers/UserProvider'
@@ -77,6 +78,45 @@ const MobileMenu = () => {
 
   const handleClose = () => setOpen(false)
 
+  // Tenant-defined menu (mirrors the desktop Header). Items with children
+  // render as accordions; plain items render as links.
+  const tenantNavItems = tenant.navigation?.header.map((item) =>
+    item.children ? (
+      <Accordion key={item.label} sx={ACCORDION_SX} disableGutters>
+        <AccordionSummary
+          expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
+        >
+          <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
+            {item.label}
+          </Typography>
+        </AccordionSummary>
+        <AccordionDetails>
+          <Stack spacing={0.5} sx={{ pl: 2 }}>
+            {item.children.map((child) => (
+              <Link
+                key={child.href}
+                href={child.href}
+                onClick={handleClose}
+                sx={DROPDOWN_LINK_SX}
+              >
+                {child.label}
+              </Link>
+            ))}
+          </Stack>
+        </AccordionDetails>
+      </Accordion>
+    ) : (
+      <Link
+        key={item.label}
+        href={item.href ?? '/'}
+        onClick={handleClose}
+        sx={MOBILE_LINK_SX}
+      >
+        {item.label}
+      </Link>
+    )
+  )
+
   return (
     <>
       <IconButton onClick={() => setOpen(!open)} sx={{ color: 'white' }}>
@@ -105,93 +145,101 @@ const MobileMenu = () => {
           </Box>
 
           <Stack spacing={0.5}>
-            <Link
-              href="/search/advanced"
-              onClick={handleClose}
-              sx={MOBILE_LINK_SX}
-            >
-              Search
-            </Link>
+            {tenantNavItems ?? (
+              <>
+                <Link
+                  href="/search/advanced"
+                  onClick={handleClose}
+                  sx={MOBILE_LINK_SX}
+                >
+                  Search
+                </Link>
 
-            <Link href="/ai-search" onClick={handleClose} sx={MOBILE_LINK_SX}>
-              AI Search
-            </Link>
+                <Link
+                  href="/ai-search"
+                  onClick={handleClose}
+                  sx={MOBILE_LINK_SX}
+                >
+                  AI Search
+                </Link>
 
-            <Accordion sx={ACCORDION_SX} disableGutters>
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
-              >
-                <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
-                  Cities
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Stack spacing={0.5} sx={{ pl: 2 }}>
-                  {cityItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={handleClose}
-                      sx={DROPDOWN_LINK_SX}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </Stack>
-              </AccordionDetails>
-            </Accordion>
+                <Accordion sx={ACCORDION_SX} disableGutters>
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
+                  >
+                    <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
+                      Cities
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Stack spacing={0.5} sx={{ pl: 2 }}>
+                      {cityItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={handleClose}
+                          sx={DROPDOWN_LINK_SX}
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </Stack>
+                  </AccordionDetails>
+                </Accordion>
 
-            <Accordion sx={ACCORDION_SX} disableGutters>
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
-              >
-                <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
-                  Counties
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Stack spacing={0.5} sx={{ pl: 2 }}>
-                  {countyItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={handleClose}
-                      sx={DROPDOWN_LINK_SX}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </Stack>
-              </AccordionDetails>
-            </Accordion>
+                <Accordion sx={ACCORDION_SX} disableGutters>
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
+                  >
+                    <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
+                      Counties
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Stack spacing={0.5} sx={{ pl: 2 }}>
+                      {countyItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={handleClose}
+                          sx={DROPDOWN_LINK_SX}
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </Stack>
+                  </AccordionDetails>
+                </Accordion>
 
-            <Accordion sx={ACCORDION_SX} disableGutters>
-              <AccordionSummary
-                expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
-              >
-                <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
-                  Property Type
-                </Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <Stack spacing={0.5} sx={{ pl: 2 }}>
-                  {propertyTypeItems.map((item) => (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      onClick={handleClose}
-                      sx={DROPDOWN_LINK_SX}
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </Stack>
-              </AccordionDetails>
-            </Accordion>
+                <Accordion sx={ACCORDION_SX} disableGutters>
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon sx={{ color: 'white' }} />}
+                  >
+                    <Typography sx={{ ...MOBILE_LINK_SX, py: 0 }}>
+                      Property Type
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails>
+                    <Stack spacing={0.5} sx={{ pl: 2 }}>
+                      {propertyTypeItems.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          onClick={handleClose}
+                          sx={DROPDOWN_LINK_SX}
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </Stack>
+                  </AccordionDetails>
+                </Accordion>
 
-            <Link href="/sell" onClick={handleClose} sx={MOBILE_LINK_SX}>
-              Sell
-            </Link>
+                <Link href="/sell" onClick={handleClose} sx={MOBILE_LINK_SX}>
+                  Sell
+                </Link>
+              </>
+            )}
 
             <Box sx={{ borderTop: '1px solid rgba(255,255,255,0.1)', my: 2 }} />
 

@@ -123,5 +123,36 @@ export const tenant: TenantConfig = {
     ogImage: {
       fontFamily: 'sans-serif'
     }
+  },
+  // Header menu. Country club buyers shop clubs first, homes second, so the
+  // nav leads with club discovery rather than city search. Edit labels/hrefs
+  // here — no component changes needed. The "Clubs by Area" links point at
+  // county-filtered search until dedicated club directory pages exist; swap
+  // each href when those pages ship. Treasure Coast spans Martin + St. Lucie
+  // counties in the MLS data; it targets Martin until a directory page lands.
+  navigation: {
+    header: [
+      {
+        label: 'Clubs by Area',
+        children: [
+          {
+            label: 'Palm Beach County',
+            href: '/search?county=Palm%20Beach%20County'
+          },
+          { label: 'Broward County', href: '/search?county=Broward%20County' },
+          {
+            label: 'Miami-Dade',
+            href: '/search?county=Miami-Dade%20County'
+          },
+          { label: 'Treasure Coast', href: '/search?county=Martin%20County' }
+        ]
+      },
+      { label: 'Compare Clubs', href: '/compare-clubs' },
+      { label: 'Search Homes', href: '/search' },
+      { label: 'Membership Guide', href: '/membership-guide' },
+      { label: 'Sell', href: '/sell' },
+      { label: 'About', href: '/about' },
+      { label: 'Contact', href: '/contact' }
+    ]
   }
 }

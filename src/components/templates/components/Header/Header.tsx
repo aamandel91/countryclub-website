@@ -88,12 +88,35 @@ const Header = () => {
                   <Autosuggestion />
                 </AutosuggestionContainer>
               )}
-              <NavLink label="Search" href="/search/advanced" />
-              <NavLink label="AI Search" href="/ai-search" />
-              <NavDropdown label="Cities" items={cityItems} />
-              <NavDropdown label="Counties" items={countyItems} />
-              <NavDropdown label="Property Type" items={propertyTypeItems} />
-              <NavLink label="Sell" href="/sell" />
+              {tenant.navigation ? (
+                tenant.navigation.header.map((item) =>
+                  item.children ? (
+                    <NavDropdown
+                      key={item.label}
+                      label={item.label}
+                      items={item.children}
+                    />
+                  ) : (
+                    <NavLink
+                      key={item.label}
+                      label={item.label}
+                      href={item.href ?? '/'}
+                    />
+                  )
+                )
+              ) : (
+                <>
+                  <NavLink label="Search" href="/search/advanced" />
+                  <NavLink label="AI Search" href="/ai-search" />
+                  <NavDropdown label="Cities" items={cityItems} />
+                  <NavDropdown label="Counties" items={countyItems} />
+                  <NavDropdown
+                    label="Property Type"
+                    items={propertyTypeItems}
+                  />
+                  <NavLink label="Sell" href="/sell" />
+                </>
+              )}
             </Stack>
 
             {/* Right: Auth + Blog (desktop) */}

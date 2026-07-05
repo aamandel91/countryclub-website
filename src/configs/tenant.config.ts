@@ -8,8 +8,8 @@
  * hero imagery, and integrations all read the selected `tenant` from here.
  *
  * Accepted NEXT_PUBLIC_TENANT values:
- *   floridahomefinder  (default — used when unset or unrecognized)
- *   countryclub
+ *   countryclub        (default — used when unset or unrecognized)
+ *   floridahomefinder
  *
  * Email addresses are intentionally split:
  *   contact.email       — marketing / general / public-facing inbox
@@ -96,6 +96,14 @@ export interface TenantVisualIdentity {
   }
 }
 
+// Header navigation item. An item with `children` renders as a dropdown;
+// an item with `href` renders as a plain link.
+export interface TenantNavItem {
+  label: string
+  href?: string
+  children?: Array<{ label: string; href: string }>
+}
+
 export interface TenantConfig {
   // Brand identity
   brand: {
@@ -151,6 +159,11 @@ export interface TenantConfig {
   }
   // Visual identity (colors, logo, fonts, hero imagery)
   visualIdentity: TenantVisualIdentity
+  // Header navigation. When set, Header/MobileMenu render these items;
+  // when absent, they fall back to the built-in default menu.
+  navigation?: {
+    header: TenantNavItem[]
+  }
 }
 
 const TENANTS = {
@@ -158,7 +171,7 @@ const TENANTS = {
   countryclub
 } satisfies Record<string, TenantConfig>
 
-const DEFAULT_TENANT: keyof typeof TENANTS = 'floridahomefinder'
+const DEFAULT_TENANT: keyof typeof TENANTS = 'countryclub'
 
 // NEXT_PUBLIC_ vars are inlined at build time by Next.js, so this must use dot
 // notation (process.env.NEXT_PUBLIC_TENANT) to be statically replaced in both
