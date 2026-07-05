@@ -12,7 +12,15 @@ import {
   Typography
 } from '@mui/material'
 
-const HomeValueWidget = () => {
+interface HomeValueWidgetProps {
+  title?: string
+  subtitle?: string
+}
+
+const HomeValueWidget = ({
+  title = "What's Your Home Worth?",
+  subtitle = 'Get a free instant estimate powered by real market data'
+}: HomeValueWidgetProps) => {
   const router = useRouter()
   const [address, setAddress] = useState('')
 
@@ -41,14 +49,14 @@ const HomeValueWidget = () => {
             color="#fff"
             sx={{ fontSize: { xs: '1.75rem', md: '2.25rem' } }}
           >
-            What&apos;s Your Home Worth?
+            {title}
           </Typography>
           <Typography
             variant="body1"
             color="rgba(255,255,255,0.7)"
             sx={{ maxWidth: 480 }}
           >
-            Get a free instant estimate powered by real market data
+            {subtitle}
           </Typography>
 
           <Stack

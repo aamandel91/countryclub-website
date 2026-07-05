@@ -52,7 +52,12 @@ const MembershipGuidePage = () => {
         understand before falling in love with a property.
       </Typography>
 
-      <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
+      <Typography
+        variant="h5"
+        component="h2"
+        id="equity-vs-non-equity"
+        sx={{ mb: 2, scrollMarginTop: '96px' }}
+      >
         Equity vs. Non-Equity Membership
       </Typography>
       <Typography variant="body1" sx={{ mb: 4 }}>
@@ -65,7 +70,12 @@ const MembershipGuidePage = () => {
         how long you plan to stay and how you value the refund potential.
       </Typography>
 
-      <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
+      <Typography
+        variant="h5"
+        component="h2"
+        id="mandatory-fees"
+        sx={{ mb: 2, scrollMarginTop: '96px' }}
+      >
         Mandatory Fees Explained
       </Typography>
       <Typography variant="body1" sx={{ mb: 4 }}>
@@ -77,7 +87,12 @@ const MembershipGuidePage = () => {
         offer.
       </Typography>
 
-      <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
+      <Typography
+        variant="h5"
+        component="h2"
+        id="how-to-choose"
+        sx={{ mb: 2, scrollMarginTop: '96px' }}
+      >
         How to Choose the Right Club
       </Typography>
       <Typography variant="body1" sx={{ mb: 4 }}>

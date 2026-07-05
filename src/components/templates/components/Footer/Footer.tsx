@@ -19,6 +19,11 @@ import {
 import { primaryCity } from '@configs/page-generation'
 import { siteSettings } from '@/configs/defaults/site-settings'
 import { tenant } from '@/configs/tenant.config'
+import {
+  CLUBS,
+  CLUB_COUNTIES,
+  clubSearchHref
+} from '@/configs/clubs'
 
 const COLUMN_HEADING_SX = {
   color: 'white',
@@ -198,6 +203,50 @@ const Footer = () => {
             </Link>
           </Grid>
         </Grid>
+
+        {/* Club directory (SEO) — club-first tenants only */}
+        {tenant.homepage?.variant === 'clubFirst' && (
+          <Box
+            sx={{
+              mt: { xs: 5, md: 7 },
+              pt: { xs: 4, md: 5 },
+              borderTop: '1px solid rgba(255,255,255,0.08)'
+            }}
+          >
+            <Typography sx={COLUMN_HEADING_SX}>
+              Country Club Communities
+            </Typography>
+            <Grid container spacing={{ xs: 3, md: 4 }}>
+              {CLUB_COUNTIES.map((county) => (
+                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={county}>
+                  <Typography
+                    sx={{
+                      color: '#ccc',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      letterSpacing: '1px',
+                      textTransform: 'uppercase',
+                      mb: 1
+                    }}
+                  >
+                    {county}
+                  </Typography>
+                  {CLUBS.filter((club) => club.county === county).map(
+                    (club) => (
+                      <Link
+                        key={club.slug}
+                        href={clubSearchHref(club)}
+                        sx={FOOTER_LINK_SX}
+                      >
+                        {club.name} Homes for Sale
+                      </Link>
+                    )
+                  )}
+                </Grid>
+              ))}
+            </Grid>
+          </Box>
+        )}
       </Container>
 
       {/* Bottom bar */}

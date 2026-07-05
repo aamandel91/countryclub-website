@@ -349,3 +349,92 @@ export function formatPrice(n: number | null | undefined): string {
   if (!n || !isFinite(n) || n <= 0) return ''
   return '$' + Math.round(n).toLocaleString('en-US')
 }
+
+export interface ClubListingStats extends ListingStats {
+  // Sold avg $/sqft over the trailing year (Repliers `avg-priceSqft`, a
+  // sold-only statistic). 0 = unavailable.
+  ppsfAvg: number
+}
+
+const clubStatsCache = new Map<
+  string,
+  { value: ClubListingStats; expiresAt: number }
+>()
+
+/**
+ * Listing stats for a club community, matched as a city-scoped keyword search
+ * (clubs are not first-class MLS entities). Two requests: active price stats,
+ * plus sold $/sqft for the trailing year — `avg-priceSqft` is only valid with
+ * status=U, and each request fails independently. Always resolves; on failure
+ * returns zeros so cards can degrade gracefully.
+ */
+export async function fetchClubStats(
+  city: string,
+  keywords: string
+): Promise<ClubListingStats> {
+  const cacheKey = `club:${city}:${keywords}`
+  const now = Date.now()
+  const hit = clubStatsCache.get(cacheKey)
+  if (hit && hit.expiresAt > now) return hit.value
+
+  const baseParams: Record<string, unknown> = {
+    boardId: defaultBoardId,
+    resultsPerPage: 1,
+    listings: false,
+    city,
+    keywords
+  }
+
+  const run = async (params: Record<string, unknown>) =>
+    useCSR
+      ? await APISearchCSR.searchListings(params as any)
+      : await APISearch.fetch({ get: params, post: {} }, undefined)
+
+  const activePromise = run({
+    ...baseParams,
+    status: 'A',
+    // NOTE: same constraint as fetchListingStats — one invalid token rejects
+    // the whole request, so only proven tokens here.
+    statistics: 'avg-listPrice,med-listPrice,min-listPrice,max-listPrice'
+  }).catch((error) => {
+    console.error(
+      `[pageGeneration] fetchClubStats active error for "${keywords}"`,
+      error
+    )
+    return null
+  })
+
+  const yearAgo = new Date(now - 365 * 24 * 60 * 60 * 1000)
+    .toISOString()
+    .slice(0, 10)
+  const soldPromise = run({
+    ...baseParams,
+    status: 'U',
+    minSoldDate: yearAgo,
+    statistics: 'avg-priceSqft'
+  }).catch((error) => {
+    console.error(
+      `[pageGeneration] fetchClubStats sold error for "${keywords}"`,
+      error
+    )
+    return null
+  })
+
+  const [active, sold] = await Promise.all([activePromise, soldPromise])
+
+  const listPrice = (active as any)?.statistics?.listPrice ?? {}
+  const soldSqft = (sold as any)?.statistics?.sqft ?? {}
+  const ppsfLow = Number(soldSqft?.avgPriceLow ?? 0) || 0
+  const ppsfHigh = Number(soldSqft?.avgPriceHigh ?? 0) || 0
+  const value: ClubListingStats = {
+    count: Number((active as any)?.count ?? 0) || 0,
+    avg: Number(listPrice?.avg ?? 0) || 0,
+    med: Number(listPrice?.med ?? 0) || 0,
+    min: Number(listPrice?.min ?? 0) || 0,
+    max: Number(listPrice?.max ?? 0) || 0,
+    ppsfAvg:
+      ppsfLow > 0 ? Math.round((ppsfLow + (ppsfHigh || ppsfLow)) / 2) : 0
+  }
+  clubStatsCache.set(cacheKey, { value, expiresAt: now + STATS_CACHE_TTL_MS })
+  return value
+}

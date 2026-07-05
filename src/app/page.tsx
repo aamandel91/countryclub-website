@@ -12,6 +12,7 @@ import EstimatePage, {
 } from 'app/(Estimates)/estimate/[[...slugs]]/page'
 
 import { fetchFeatures } from 'utils/features'
+import { fetchFeaturedClubStats } from 'services/clubStats'
 import {
   breadcrumbSchema,
   organizationSchema,
@@ -58,13 +59,20 @@ const HomePage = async (props: any) => {
   ])
   const siteSearch = websiteSearchSchema()
 
+  // Club-first homepage: fetch featured-club stats server-side (cached 60s,
+  // always resolves). Other tenants skip the fetch entirely.
+  const clubStats =
+    tenant.homepage?.variant === 'clubFirst'
+      ? await fetchFeaturedClubStats()
+      : undefined
+
   return (
     <>
       <StructuredData data={orgSchema} />
       <StructuredData data={breadcrumbs} />
       <StructuredData data={siteSearch} />
       <PageTemplate>
-        <HomePageContent />
+        <HomePageContent clubStats={clubStats} />
       </PageTemplate>
     </>
   )

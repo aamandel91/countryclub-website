@@ -130,6 +130,11 @@ export const tenant: TenantConfig = {
   // county-filtered search until dedicated club directory pages exist; swap
   // each href when those pages ship. Treasure Coast spans Martin + St. Lucie
   // counties in the MLS data; it targets Martin until a directory page lands.
+  // Club-first homepage: club search hero, county tiles (Broward prominent),
+  // featured club cards, membership education, quiz lead capture.
+  homepage: {
+    variant: 'clubFirst'
+  },
   navigation: {
     header: [
       {

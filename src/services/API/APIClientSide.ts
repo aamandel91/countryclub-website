@@ -56,6 +56,9 @@ const VALID_CSR_PARAMS = new Set([
   'hasImages',
   'updatedOnMin',
   'updatedOnMax',
+  // Sold-date window — required for sold-price statistics (e.g. avg-priceSqft)
+  'minSoldDate',
+  'maxSoldDate',
   'keywords',
   'operator',
   'search',

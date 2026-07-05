@@ -164,6 +164,12 @@ export interface TenantConfig {
   navigation?: {
     header: TenantNavItem[]
   }
+  // Homepage layout. 'clubFirst' renders the country-club homepage (club
+  // search hero, county tiles, featured clubs, membership education, quiz).
+  // When absent, the default homepage section stack renders unchanged.
+  homepage?: {
+    variant: 'clubFirst'
+  }
 }
 
 const TENANTS = {
