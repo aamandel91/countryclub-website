@@ -1,28 +1,27 @@
 'use client'
 
 /**
- * Custom navigation items editor.
+ * Navigation Builder.
  *
- * This admin page edits database-stored custom nav items: external links,
- * mega menus, dropdowns, banner alerts, etc.
+ * Manages the database-backed site menus. Items with position HEADER drive
+ * the live site header (desktop + mobile): the Header components load them
+ * from /api/navigation and fall back to the tenant-config menu
+ * (src/configs/tenants/countryclub.ts) while no header items exist here.
  *
- * It does NOT edit:
- * - The hardcoded property-type items (Condos, Single Family Homes, etc)
- *   — those are auto-generated from src/configs/defaults/page-generation.ts
- *   in src/components/templates/components/Header/navData.ts
- * - The hardcoded city items (Boca Raton, Fort Lauderdale, etc)
- *   — those are the `cities` array in navData.ts
- *
- * If you need to change a hardcoded nav item, edit navData.ts directly.
+ * "Import Site Menu" seeds this list from that tenant-config menu so editing
+ * starts from the current live nav. Dropdown items carry one level of child
+ * links, edited via "Dropdown Links" in the item dialog.
  */
 
 import React, { useEffect, useState } from 'react'
 
 import AddIcon from '@mui/icons-material/Add'
+import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
+import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
 import CopyIcon from '@mui/icons-material/ContentCopy'
 import DeleteIcon from '@mui/icons-material/Delete'
-import DragIcon from '@mui/icons-material/DragIndicator'
 import EditIcon from '@mui/icons-material/Edit'
+import ImportIcon from '@mui/icons-material/Input'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import {
@@ -56,12 +55,13 @@ import {
   Typography
 } from '@mui/material'
 
+import { tenant } from '@/configs/tenant.config'
 import APINavigation, {
   type CreateNavigationItemInput,
   type NavigationItem
 } from '@/services/API/APINavigation'
 
-const POSITIONS = ['left', 'right', 'mobile', 'footer']
+const POSITIONS = ['header', 'left', 'right', 'mobile', 'footer']
 const NAV_TYPES = ['internal', 'external', 'dropdown', 'mega_menu']
 
 export default function NavigationPage() {
@@ -70,7 +70,7 @@ export default function NavigationPage() {
   const [error, setError] = useState<string | null>(null)
 
   // Filters
-  const [positionFilter, setPositionFilter] = useState<string>('left')
+  const [positionFilter, setPositionFilter] = useState<string>('header')
 
   // Dialog
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -78,7 +78,7 @@ export default function NavigationPage() {
   const [formData, setFormData] = useState<CreateNavigationItemInput>({
     label: '',
     type: 'internal',
-    position: 'left',
+    position: 'header',
     url: '',
     is_visible: true,
     open_new_tab: false
@@ -125,7 +125,7 @@ export default function NavigationPage() {
       setFormData({
         label: '',
         type: 'internal',
-        position: positionFilter || 'left',
+        position: positionFilter || 'header',
         url: '',
         is_visible: true,
         open_new_tab: false
@@ -182,6 +182,98 @@ export default function NavigationPage() {
     }
   }
 
+  // Move an item up/down within the current position and persist the order.
+  const handleMove = async (index: number, direction: -1 | 1) => {
+    const target = index + direction
+    if (target < 0 || target >= items.length) return
+    const reordered = [...items]
+    const [moved] = reordered.splice(index, 1)
+    reordered.splice(target, 0, moved)
+    setItems(reordered)
+    try {
+      await APINavigation.reorderItems(
+        positionFilter,
+        reordered.map((i) => i.id)
+      )
+    } catch (err: any) {
+      setError('Failed to save new order')
+      fetchItems()
+    }
+  }
+
+  // Seed the current position from the tenant-config header menu so editing
+  // starts from what's live on the site today.
+  const handleImportSiteMenu = async () => {
+    const menu = tenant.navigation?.header
+    if (!menu?.length) {
+      alert('No tenant-config header menu found to import.')
+      return
+    }
+    if (
+      !confirm(
+        `Import ${menu.length} items from the site's tenant-config menu into "${positionFilter}"? Existing items are kept; duplicates may result.`
+      )
+    )
+      return
+    try {
+      setLoading(true)
+      let order = items.length
+      for (const item of menu) {
+        const isDropdown = !!item.children?.length
+        await APINavigation.createItem({
+          label: item.label,
+          type: isDropdown ? 'dropdown' : 'internal',
+          position: positionFilter,
+          url: isDropdown ? undefined : item.href || '/',
+          dropdown_items: isDropdown
+            ? item.children!.map((c) => ({
+                label: c.label,
+                url: c.href,
+                page_id: null,
+                open_new_tab: false
+              }))
+            : undefined,
+          is_visible: true,
+          open_new_tab: false,
+          order_index: order++
+        })
+      }
+      await fetchItems()
+    } catch (err: any) {
+      setError(err?.message || 'Failed to import site menu')
+      setLoading(false)
+    }
+  }
+
+  const isDropdownType =
+    formData.type === 'dropdown' || formData.type === 'mega_menu'
+
+  const updateDropdownItem = (
+    idx: number,
+    field: 'label' | 'url',
+    value: string
+  ) => {
+    const next = [...(formData.dropdown_items || [])]
+    next[idx] = { ...next[idx], [field]: value }
+    setFormData({ ...formData, dropdown_items: next })
+  }
+
+  const addDropdownItem = () => {
+    setFormData({
+      ...formData,
+      dropdown_items: [
+        ...(formData.dropdown_items || []),
+        { label: '', url: '', page_id: null, open_new_tab: false }
+      ]
+    })
+  }
+
+  const removeDropdownItem = (idx: number) => {
+    const next = [...(formData.dropdown_items || [])]
+    next.splice(idx, 1)
+    setFormData({ ...formData, dropdown_items: next })
+  }
+
   return (
     <Container maxWidth="xl">
       <Box sx={{ mb: 4 }}>
@@ -194,14 +286,31 @@ export default function NavigationPage() {
           <Typography variant="h4" component="h1">
             Navigation Builder
           </Typography>
-          <Button
-            variant="contained"
-            startIcon={<AddIcon />}
-            onClick={() => handleOpenDialog()}
-          >
-            Add Item
-          </Button>
+          <Stack direction="row" spacing={1}>
+            <Button
+              variant="outlined"
+              startIcon={<ImportIcon />}
+              onClick={handleImportSiteMenu}
+            >
+              Import Site Menu
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AddIcon />}
+              onClick={() => handleOpenDialog()}
+            >
+              Add Item
+            </Button>
+          </Stack>
         </Stack>
+
+        {positionFilter === 'header' && (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Items here drive the live site header. While this list is empty, the
+            site falls back to the built-in tenant menu — use{' '}
+            <strong>Import Site Menu</strong> to start from that menu, then edit.
+          </Alert>
+        )}
 
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -227,7 +336,7 @@ export default function NavigationPage() {
               </Select>
             </FormControl>
             <Typography variant="body2" color="text.secondary">
-              Drag items to reorder (coming soon)
+              Use the arrows to reorder items within this position.
             </Typography>
           </Stack>
         </Paper>
@@ -242,10 +351,10 @@ export default function NavigationPage() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableCell width={50}></TableCell>
+                  <TableCell width={90}>Order</TableCell>
                   <TableCell>Label</TableCell>
                   <TableCell>Type</TableCell>
-                  <TableCell>URL</TableCell>
+                  <TableCell>URL / Links</TableCell>
                   <TableCell>Visible</TableCell>
                   <TableCell align="right">Actions</TableCell>
                 </TableRow>
@@ -260,12 +369,23 @@ export default function NavigationPage() {
                     </TableCell>
                   </TableRow>
                 ) : (
-                  items.map((item) => (
+                  items.map((item, index) => (
                     <TableRow key={item.id} hover>
                       <TableCell>
-                        <DragIcon
-                          sx={{ cursor: 'move', color: 'text.secondary' }}
-                        />
+                        <IconButton
+                          size="small"
+                          disabled={index === 0}
+                          onClick={() => handleMove(index, -1)}
+                        >
+                          <ArrowUpwardIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          disabled={index === items.length - 1}
+                          onClick={() => handleMove(index, 1)}
+                        >
+                          <ArrowDownwardIcon fontSize="small" />
+                        </IconButton>
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2" fontWeight="medium">
@@ -281,7 +401,12 @@ export default function NavigationPage() {
                       </TableCell>
                       <TableCell>
                         <Typography variant="body2" color="text.secondary">
-                          {item.url || '-'}
+                          {item.type === 'dropdown' ||
+                          item.type === 'mega_menu'
+                            ? `${item.dropdown_items?.length || 0} link${
+                                item.dropdown_items?.length === 1 ? '' : 's'
+                              }`
+                            : item.url || '-'}
                         </Typography>
                       </TableCell>
                       <TableCell>
@@ -369,7 +494,7 @@ export default function NavigationPage() {
               </Select>
             </FormControl>
 
-            {formData.type !== 'dropdown' && formData.type !== 'mega_menu' && (
+            {!isDropdownType && (
               <TextField
                 label="URL"
                 fullWidth
@@ -379,6 +504,62 @@ export default function NavigationPage() {
                 }
                 placeholder="/page-slug or https://example.com"
               />
+            )}
+
+            {isDropdownType && (
+              <Box>
+                <Stack
+                  direction="row"
+                  justifyContent="space-between"
+                  alignItems="center"
+                  mb={1}
+                >
+                  <Typography variant="subtitle2">Dropdown Links</Typography>
+                  <Button
+                    size="small"
+                    startIcon={<AddIcon />}
+                    onClick={addDropdownItem}
+                  >
+                    Add Link
+                  </Button>
+                </Stack>
+                {(formData.dropdown_items || []).length === 0 && (
+                  <Typography variant="body2" color="text.secondary">
+                    No links yet. Add child links that appear under this menu.
+                  </Typography>
+                )}
+                <Stack spacing={1}>
+                  {(formData.dropdown_items || []).map((child, idx) => (
+                    <Stack key={idx} direction="row" spacing={1}>
+                      <TextField
+                        label="Label"
+                        size="small"
+                        value={child.label}
+                        onChange={(e) =>
+                          updateDropdownItem(idx, 'label', e.target.value)
+                        }
+                        sx={{ flex: 1 }}
+                      />
+                      <TextField
+                        label="URL"
+                        size="small"
+                        value={child.url}
+                        onChange={(e) =>
+                          updateDropdownItem(idx, 'url', e.target.value)
+                        }
+                        sx={{ flex: 1 }}
+                      />
+                      <IconButton
+                        size="small"
+                        color="error"
+                        onClick={() => removeDropdownItem(idx)}
+                      >
+                        <DeleteIcon fontSize="small" />
+                      </IconButton>
+                    </Stack>
+                  ))}
+                </Stack>
+              </Box>
             )}
 
             <FormControl fullWidth>

@@ -43,6 +43,7 @@ export interface CreateNavigationItemInput {
   mega_menu_config?: MegaMenuConfig
   is_visible?: boolean
   open_new_tab?: boolean
+  order_index?: number
 }
 
 export interface UpdateNavigationItemInput {

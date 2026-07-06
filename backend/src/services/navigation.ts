@@ -33,7 +33,7 @@ export class NavigationService {
     }
 
     // Validate position
-    const validPositions = ['left', 'right', 'mobile', 'footer']
+    const validPositions = ['header', 'left', 'right', 'mobile', 'footer']
     if (input.position && !validPositions.includes(input.position)) {
       throw new ApiError('Invalid navigation position', { status: 400 })
     }
@@ -72,7 +72,7 @@ export class NavigationService {
 
     // Validate position if provided
     if (input.position) {
-      const validPositions = ['left', 'right', 'mobile', 'footer']
+      const validPositions = ['header', 'left', 'right', 'mobile', 'footer']
       if (!validPositions.includes(input.position)) {
         throw new ApiError('Invalid navigation position', { status: 400 })
       }
@@ -120,7 +120,7 @@ export class NavigationService {
     itemIds: bigint[]
   ): Promise<NavigationItem[]> {
     // Validate position
-    const validPositions = ['left', 'right', 'mobile', 'footer']
+    const validPositions = ['header', 'left', 'right', 'mobile', 'footer']
     if (!validPositions.includes(position)) {
       throw new ApiError('Invalid navigation position', { status: 400 })
     }

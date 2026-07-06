@@ -19,6 +19,7 @@ import {
   MobileMenu
 } from './components'
 import { cityItems, countyItems, propertyTypeItems } from './navData'
+import { useHeaderNav } from './useHeaderNav'
 
 const NAV_TEXT_SX = {
   color: 'white',
@@ -38,6 +39,7 @@ const NAV_TEXT_SX = {
 const Header = () => {
   const features = useFeatures()
   const clientSide = useClientSide()
+  const navItems = useHeaderNav()
 
   return (
     <Box sx={{ height: 70 }}>
@@ -88,8 +90,8 @@ const Header = () => {
                   <Autosuggestion />
                 </AutosuggestionContainer>
               )}
-              {tenant.navigation ? (
-                tenant.navigation.header.map((item) =>
+              {navItems ? (
+                navItems.map((item) =>
                   item.children ? (
                     <NavDropdown
                       key={item.label}

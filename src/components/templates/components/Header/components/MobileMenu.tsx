@@ -19,13 +19,13 @@ import {
 } from '@mui/material'
 
 import routes from '@configs/routes'
-import { tenant } from '@/configs/tenant.config'
 
 import { useDialogContext } from 'providers/DialogProvider'
 import { useUser } from 'providers/UserProvider'
 import useBreakpoints from 'hooks/useBreakpoints'
 
 import { cityItems, countyItems, propertyTypeItems } from '../navData'
+import { useHeaderNav } from '../useHeaderNav'
 
 const ACCORDION_SX = {
   bgcolor: 'transparent',
@@ -78,9 +78,11 @@ const MobileMenu = () => {
 
   const handleClose = () => setOpen(false)
 
-  // Tenant-defined menu (mirrors the desktop Header). Items with children
+  const navItems = useHeaderNav()
+
+  // Admin/tenant menu (mirrors the desktop Header). Items with children
   // render as accordions; plain items render as links.
-  const tenantNavItems = tenant.navigation?.header.map((item) =>
+  const tenantNavItems = navItems?.map((item) =>
     item.children ? (
       <Accordion key={item.label} sx={ACCORDION_SX} disableGutters>
         <AccordionSummary
