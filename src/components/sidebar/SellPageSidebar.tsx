@@ -2,23 +2,12 @@
 
 import React from 'react'
 
-import BuyerResources from './BuyerResources'
-import ReadyToChat from './ReadyToChat'
-import RecentBlogs from './RecentBlogs'
-import SearchWidget from './SearchWidget'
-import SellerResources from './SellerResources'
 import Sidebar from './Sidebar'
+import { useSidebarConfig } from './useSidebarConfig'
+import { renderWidgets } from './widgetRegistry'
 
 export default function SellPageSidebar() {
-  return (
-    <Sidebar
-      widgets={[
-        <SearchWidget key="search" />,
-        <ReadyToChat key="chat" />,
-        <SellerResources key="seller" />,
-        <BuyerResources key="buyer" />,
-        <RecentBlogs key="blogs" />
-      ]}
-    />
-  )
+  const { widgets, enabled, settings } = useSidebarConfig('sell')
+  if (!enabled) return null
+  return <Sidebar widgets={renderWidgets(widgets, { settings })} />
 }

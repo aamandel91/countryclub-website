@@ -2,19 +2,18 @@
 
 import React from 'react'
 
-import RecentBlogs from './RecentBlogs'
-import SearchWidget from './SearchWidget'
 import Sidebar from './Sidebar'
-import TodaysListings from './TodaysListings'
+import { useSidebarConfig } from './useSidebarConfig'
+import { renderWidgets } from './widgetRegistry'
 
-export default function InfoPageSidebar() {
-  return (
-    <Sidebar
-      widgets={[
-        <SearchWidget key="search" />,
-        <TodaysListings key="listings" />,
-        <RecentBlogs key="blogs" />
-      ]}
-    />
-  )
+interface InfoPageSidebarProps {
+  pageType?: 'about' | 'contact'
+}
+
+export default function InfoPageSidebar({
+  pageType = 'about'
+}: InfoPageSidebarProps) {
+  const { widgets, enabled, settings } = useSidebarConfig(pageType)
+  if (!enabled) return null
+  return <Sidebar widgets={renderWidgets(widgets, { settings })} />
 }

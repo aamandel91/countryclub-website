@@ -2,28 +2,33 @@
 
 import React from 'react'
 
-import BrowseByType from './BrowseByType'
-import HowsTheMarket from './HowsTheMarket'
-import PopularSearches from './PopularSearches'
-import RecentBlogs from './RecentBlogs'
-import SearchWidget from './SearchWidget'
+import type { SidebarPageType } from '@/configs/defaults/sidebar-config'
+
 import Sidebar from './Sidebar'
+import { useSidebarConfig } from './useSidebarConfig'
+import { renderWidgets } from './widgetRegistry'
 
 interface CitySidebarProps {
   city: string
   neighborhood?: string
+  // Which admin page-type config drives this sidebar. Area pages share the
+  // CitySidebar assembly but map to distinct config entries.
+  pageType?: Extract<
+    SidebarPageType,
+    'city' | 'neighborhood' | 'subtype' | 'zip'
+  >
 }
 
-export default function CitySidebar({ city, neighborhood }: CitySidebarProps) {
+export default function CitySidebar({
+  city,
+  neighborhood,
+  pageType = 'city'
+}: CitySidebarProps) {
+  const { widgets, enabled, settings } = useSidebarConfig(pageType)
+  if (!enabled) return null
   return (
     <Sidebar
-      widgets={[
-        <SearchWidget key="search" />,
-        <HowsTheMarket key="market" city={city} neighborhood={neighborhood} />,
-        <BrowseByType key="browse" city={city} />,
-        <PopularSearches key="popular" city={city} />,
-        <RecentBlogs key="blogs" city={city} />
-      ]}
+      widgets={renderWidgets(widgets, { city, neighborhood, settings })}
     />
   )
 }

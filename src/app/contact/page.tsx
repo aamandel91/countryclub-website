@@ -135,7 +135,7 @@ export default function ContactPage() {
       </Box>
 
       <Container maxWidth="lg" sx={{ py: { xs: 6, md: 10 } }}>
-        <PageWithSidebar sidebar={<InfoPageSidebar />}>
+        <PageWithSidebar sidebar={<InfoPageSidebar pageType="contact" />}>
           <Grid container spacing={5}>
             {/* Left: Contact Info + Map */}
             <Grid size={{ xs: 12, md: 6 }}>
