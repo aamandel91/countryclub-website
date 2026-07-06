@@ -22,6 +22,7 @@ import placesRouter from './places.js'
 import searchWithSchoolsRouter from './searchWithSchools.js'
 import seoMetaTemplatesRouter from './seoMetaTemplates.js'
 import relatedBlogPostsRouter from './relatedBlogPosts.js'
+import settingsRouter from './settings.js'
 const router = new Router({
   prefix: '/api'
 })
@@ -57,4 +58,5 @@ router.use(
   relatedBlogPostsRouter.routes(),
   relatedBlogPostsRouter.allowedMethods()
 )
+router.use(settingsRouter.routes(), settingsRouter.allowedMethods())
 export default router

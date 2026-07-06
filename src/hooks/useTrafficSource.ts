@@ -47,25 +47,31 @@ export function usePropertyViewTracking() {
   const [shouldShowRegistration, setShouldShowRegistration] = useState(false)
   const [ppcThreshold, setPpcThreshold] = useState(1) // Default: show on 1st view for PPC
   const [organicThreshold, setOrganicThreshold] = useState(4) // Default: show on 4th view for organic
+  const [ppcEnabled, setPpcEnabled] = useState(true)
+  const [organicEnabled, setOrganicEnabled] = useState(true)
   const { isPpc, isOrganic, isLoaded } = useTrafficSource()
 
-  // Fetch registration settings from backend
+  // Fetch registration settings from the public backend endpoint
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        // Note: These endpoints are public, no auth required for reading settings
-        const [ppcResponse, organicResponse] = await Promise.all([
-          fetch('/api/admin/settings/ppc/registration').then((r) => r.json()),
-          fetch('/api/admin/settings/organic/registration').then((r) =>
-            r.json()
-          )
-        ])
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/settings/registration`
+        )
+        if (!res.ok) return
+        const { ppc, organic } = await res.json()
 
-        if (ppcResponse.viewThreshold !== undefined) {
-          setPpcThreshold(ppcResponse.viewThreshold)
+        if (ppc?.viewThreshold !== undefined) {
+          setPpcThreshold(ppc.viewThreshold)
         }
-        if (organicResponse.viewThreshold !== undefined) {
-          setOrganicThreshold(organicResponse.viewThreshold)
+        if (ppc?.enabled !== undefined) {
+          setPpcEnabled(ppc.enabled)
+        }
+        if (organic?.viewThreshold !== undefined) {
+          setOrganicThreshold(organic.viewThreshold)
+        }
+        if (organic?.enabled !== undefined) {
+          setOrganicEnabled(organic.enabled)
         }
       } catch (error) {
         console.error('Failed to fetch registration settings:', error)
@@ -90,10 +96,10 @@ export function usePropertyViewTracking() {
     const newCount = incrementPropertyViewCount()
     setViewCount(newCount)
 
-    // Show registration based on traffic type and threshold
-    if (isPpc && newCount === ppcThreshold) {
+    // Show registration based on traffic type, threshold, and enabled flag
+    if (isPpc && ppcEnabled && newCount === ppcThreshold) {
       setShouldShowRegistration(true)
-    } else if (isOrganic && newCount === organicThreshold) {
+    } else if (isOrganic && organicEnabled && newCount === organicThreshold) {
       setShouldShowRegistration(true)
     }
   }
