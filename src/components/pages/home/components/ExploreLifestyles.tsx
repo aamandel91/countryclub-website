@@ -1,9 +1,10 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
 import { Box, Button, Typography } from '@mui/material'
+
+import { lifestyleTileImages } from '@/configs/defaults/tile-images'
 
 const LIFESTYLE_TILES = [
   {
@@ -129,18 +130,7 @@ const LIFESTYLE_TILES = [
 ]
 
 const ExploreLifestyles = () => {
-  const [tileImages, setTileImages] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    fetch('/api/admin/tile-images')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.lifestyle) setTileImages(data.lifestyle)
-      })
-      .catch(() => {
-        // keep gradient fallback
-      })
-  }, [])
+  const tileImages = lifestyleTileImages
 
   return (
     <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#fff' }}>

@@ -21,9 +21,7 @@ import ImportExportIcon from '@mui/icons-material/ImportExport'
 import InventoryIcon from '@mui/icons-material/Inventory'
 import MenuIcon from '@mui/icons-material/Menu'
 import NavigationIcon from '@mui/icons-material/Navigation'
-import PeopleIcon from '@mui/icons-material/People'
 import SearchIcon from '@mui/icons-material/Search'
-import SecurityIcon from '@mui/icons-material/Security'
 import SettingsIcon from '@mui/icons-material/Settings'
 import WidgetsIcon from '@mui/icons-material/Widgets'
 import {
@@ -72,7 +70,6 @@ const navItems: NavItem[] = [
     path: '/admin/blog/import',
     icon: <ImportExportIcon />
   },
-  { title: 'Leads', path: '/admin/leads', icon: <PeopleIcon /> },
   { title: 'Lead Queue', path: '/admin/lead-queue', icon: <ReplayIcon /> },
   { title: 'Open House', path: '/admin/open-house', icon: <HouseIcon /> },
   { title: 'CRM', path: '/admin/crm', icon: <CrmIcon /> },
@@ -88,7 +85,6 @@ const navItems: NavItem[] = [
     path: '/admin/seo',
     icon: <SearchIcon />,
     children: [
-      { title: 'Robots.txt', path: '/admin/robots', icon: <SecurityIcon /> },
       {
         title: 'AI Content',
         path: '/admin/ai-content',
@@ -108,11 +104,6 @@ const navItems: NavItem[] = [
   },
   { title: 'Users', path: '/admin/users', icon: <AdminUsersIcon /> },
   { title: 'Settings', path: '/admin/settings', icon: <SettingsIcon /> },
-  {
-    title: 'Site Settings',
-    path: '/admin/site-settings',
-    icon: <SettingsIcon />
-  },
   { title: 'Analytics', path: '/admin/analytics', icon: <BarChartIcon /> }
 ]
 
@@ -135,8 +126,7 @@ export default function AdminSidebar({
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
   const [seoOpen, setSeoOpen] = useState(
-    pathname.startsWith('/admin/robots') ||
-      pathname.startsWith('/admin/ai-content') ||
+    pathname.startsWith('/admin/ai-content') ||
       pathname.startsWith('/admin/property-index') ||
       pathname.startsWith('/admin/seo-templates')
   )

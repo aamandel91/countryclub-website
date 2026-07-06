@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import SearchIcon from '@mui/icons-material/Search'
 import { Autocomplete, Box, TextField, Typography } from '@mui/material'
 
 import { tenant } from '@/configs/tenant.config'
+import { siteSettings } from '@/configs/defaults/site-settings'
 import { CLUBS, clubSearchHref, type Club } from '@/configs/clubs'
 
 // Search-first hero: club-name autocomplete over the local club registry.
@@ -14,18 +14,9 @@ import { CLUBS, clubSearchHref, type Club } from '@/configs/clubs'
 // instant and restricted to actual clubs.
 const ClubHero = () => {
   const router = useRouter()
-  const [heroImageUrl, setHeroImageUrl] = useState('')
-
-  useEffect(() => {
-    fetch('/api/admin/site-settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.heroImageUrl) setHeroImageUrl(data.heroImageUrl)
-      })
-      .catch(() => {
-        // keep gradient fallback
-      })
-  }, [])
+  // Optional hero background image from config; empty falls back to the
+  // brand gradient below.
+  const heroImageUrl = siteSettings.heroImageUrl
 
   const handleSelect = (club: Club | null) => {
     if (club) router.push(clubSearchHref(club))

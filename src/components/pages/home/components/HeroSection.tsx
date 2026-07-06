@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
 import type { SelectChangeEvent } from '@mui/material'
 import { Box, Button, MenuItem, Select, Typography } from '@mui/material'
 
 import { tenant } from '@/configs/tenant.config'
+import { siteSettings } from '@/configs/defaults/site-settings'
 import type { LocationResult } from '@shared/LocationAutocomplete'
 import LocationAutocomplete from '@shared/LocationAutocomplete'
 
@@ -66,18 +67,9 @@ const HeroSection = () => {
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
   const [addressInput, setAddressInput] = useState('')
-  const [heroImageUrl, setHeroImageUrl] = useState('')
-
-  useEffect(() => {
-    fetch('/api/admin/site-settings')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.heroImageUrl) setHeroImageUrl(data.heroImageUrl)
-      })
-      .catch(() => {
-        // keep gradient fallback
-      })
-  }, [])
+  // Optional hero background image from config; empty falls back to the
+  // brand gradient below.
+  const heroImageUrl = siteSettings.heroImageUrl
 
   const handleTabClick = (tab: (typeof TABS)[number]) => {
     if ('href' in tab && tab.href) {

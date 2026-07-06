@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 
 import { PageTemplate } from '@templates'
 import { tenant } from '@/configs/tenant.config'
-import { loadSiteSettings } from '@/utils/siteSettings'
+import { siteSettings } from '@/configs/defaults/site-settings'
 import HomePageContent from '@pages/home'
 import StructuredData from '@shared/StructuredData'
 
@@ -31,16 +31,14 @@ export const generateMetadata = async (props: any): Promise<Metadata> => {
     return await generateEstimateMetadata(props)
   }
 
-  const settings = await loadSiteSettings()
-
   return {
     title:
-      settings.metaTitle ||
+      siteSettings.metaTitle ||
       `${tenant.brand.siteName} - Find Your Dream Home in Florida`,
     description:
-      settings.metaDescription ||
+      siteSettings.metaDescription ||
       'Discover thousands of properties and connect with experienced real estate agents across Florida.',
-    keywords: settings.metaKeywords || undefined,
+    keywords: siteSettings.metaKeywords || undefined,
     alternates: {
       canonical: '/'
     }

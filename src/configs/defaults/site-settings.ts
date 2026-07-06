@@ -1,5 +1,13 @@
 import { tenant } from '@/configs/tenant.config'
 
+/**
+ * Site-wide settings source of truth (code / tenant config).
+ *
+ * Contact + brand fields derive from the tenant config; social links, meta,
+ * and the optional hero image are edited here. There is no admin UI for these
+ * — edit this file to change them. Consumed directly by the footer, contact
+ * and about pages, homepage hero, and structured data.
+ */
 export interface SiteSettings {
   siteName: string
   brokerage: string

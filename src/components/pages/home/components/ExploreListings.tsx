@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
 import { Box, Button, Typography } from '@mui/material'
 
 import { activeMarkets } from '@configs/page-generation'
+import { exploreTileImages } from '@/configs/defaults/tile-images'
 
 const METRO_AREAS = [
   {
@@ -75,18 +75,7 @@ function isActiveMarket(key: string): boolean {
 }
 
 const ExploreListings = () => {
-  const [tileImages, setTileImages] = useState<Record<string, string>>({})
-
-  useEffect(() => {
-    fetch('/api/admin/tile-images')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data?.explore) setTileImages(data.explore)
-      })
-      .catch(() => {
-        // keep gradient fallback
-      })
-  }, [])
+  const tileImages = exploreTileImages
 
   return (
     <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: '#fff' }}>
