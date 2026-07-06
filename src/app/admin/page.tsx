@@ -119,33 +119,22 @@ function QuickAction({ title, description, icon, href }: QuickActionProps) {
   )
 }
 
-const recentActivity = [
-  {
-    text: 'Homepage content updated',
-    time: '2 hours ago',
-    icon: <EditIcon fontSize="small" />
-  },
-  {
-    text: 'New blog post published: "Market Trends 2026"',
-    time: '5 hours ago',
-    icon: <ArticleIcon fontSize="small" />
-  },
-  {
-    text: 'New lead received from contact form',
-    time: '1 day ago',
-    icon: <PeopleIcon fontSize="small" />
-  },
-  {
-    text: '3 neighborhood pages generated',
-    time: '2 days ago',
-    icon: <PageGenIcon fontSize="small" />
-  },
-  {
-    text: 'Open house listing added for 123 Main St',
-    time: '3 days ago',
-    icon: <HouseIcon fontSize="small" />
-  }
-]
+interface ActivityItem {
+  text: string
+  when: string // ISO timestamp
+  kind: 'blog' | 'page'
+}
+
+function timeAgo(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime()
+  const minutes = Math.floor(diffMs / 60000)
+  if (minutes < 60) return `${Math.max(minutes, 1)} minutes ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+  const days = Math.floor(hours / 24)
+  if (days < 31) return `${days} day${days === 1 ? '' : 's'} ago`
+  return new Date(iso).toLocaleDateString()
+}
 
 const API_URL = `${process.env.NEXT_PUBLIC_API_URL}/api`
 
@@ -161,7 +150,7 @@ async function fetchWithAuth(path: string) {
 interface DashboardStats {
   pages: number | null
   blogs: number | null
-  leads: number | null
+  crmContacts: number | null
   users: number | null
 }
 
@@ -170,9 +159,10 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState<DashboardStats>({
     pages: null,
     blogs: null,
-    leads: null,
+    crmContacts: null,
     users: null
   })
+  const [activity, setActivity] = useState<ActivityItem[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -180,42 +170,67 @@ export default function AdminDashboard() {
       const results: DashboardStats = {
         pages: null,
         blogs: null,
-        leads: null,
+        crmContacts: null,
         users: null
       }
 
-      const [pagesRes, blogsRes, leadsRes, usersRes] = await Promise.allSettled(
-        [
-          fetchWithAuth('/content-pages'),
-          fetchWithAuth('/blogs/admin/all'),
-          fetchWithAuth('/leads'),
-          fetchWithAuth('/admin/users')
-        ]
-      )
+      const [pagesRes, blogsRes, crmRes, usersRes] = await Promise.allSettled([
+        fetchWithAuth('/content-pages'),
+        fetchWithAuth('/blogs/admin/all'),
+        fetch('/api/suresend/admin/leads').then((r) => {
+          if (!r.ok) throw new Error(`${r.status}`)
+          return r.json()
+        }),
+        fetchWithAuth('/admin/users')
+      ])
+
+      const recent: ActivityItem[] = []
 
       if (pagesRes.status === 'fulfilled') {
         const data = pagesRes.value
+        const pages = Array.isArray(data) ? data : (data?.pages ?? [])
         results.pages = Array.isArray(data)
           ? data.length
           : (data?.pages?.length ?? data?.total ?? 0)
+        for (const p of pages) {
+          const when = p.updated_at || p.created_at
+          if (!when) continue
+          recent.push({
+            text: `Page ${p.status === 'published' ? 'published' : 'updated'}: "${p.title}"`,
+            when,
+            kind: 'page'
+          })
+        }
       }
       if (blogsRes.status === 'fulfilled') {
         const data = blogsRes.value
+        const blogs = Array.isArray(data) ? data : (data?.blogs ?? [])
         results.blogs = Array.isArray(data)
           ? data.length
           : (data?.blogs?.length ?? data?.total ?? 0)
+        for (const b of blogs) {
+          const when = b.updated_at || b.published_at || b.created_at
+          if (!when) continue
+          recent.push({
+            text: `Blog post ${b.status === 'published' ? 'published' : 'updated'}: "${b.title}"`,
+            when,
+            kind: 'blog'
+          })
+        }
       }
-      if (leadsRes.status === 'fulfilled') {
-        const data = leadsRes.value
-        results.leads = Array.isArray(data)
-          ? data.length
-          : (data?.leads?.length ?? data?.total ?? 0)
+      if (crmRes.status === 'fulfilled') {
+        results.crmContacts = crmRes.value?.stats?.total ?? 0
       }
       if (usersRes.status === 'fulfilled') {
         const data = usersRes.value
         results.users = Array.isArray(data) ? data.length : 0
       }
 
+      recent.sort(
+        (a, b) => new Date(b.when).getTime() - new Date(a.when).getTime()
+      )
+
+      setActivity(recent.slice(0, 6))
       setStats(results)
       setLoading(false)
     }
@@ -258,8 +273,8 @@ export default function AdminDashboard() {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
-            title="Total Leads"
-            value={formatStat(stats.leads)}
+            title="CRM Contacts"
+            value={formatStat(stats.crmContacts)}
             icon={<PeopleIcon />}
             color={GOLD}
           />
@@ -305,10 +320,10 @@ export default function AdminDashboard() {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <QuickAction
-            title="View Leads"
-            description="See recent lead activity"
+            title="Open CRM"
+            description="See recent contacts and follow-ups"
             icon={<PeopleIcon />}
-            href="/admin/leads"
+            href="/admin/crm"
           />
         </Grid>
       </Grid>
@@ -319,12 +334,28 @@ export default function AdminDashboard() {
       </Typography>
       <Paper variant="outlined">
         <List>
-          {recentActivity.map((item, index) => (
-            <ListItem key={index} divider={index < recentActivity.length - 1}>
+          {activity.length === 0 && (
+            <ListItem>
+              <ListItemText
+                primary={loading ? 'Loading…' : 'No recent activity yet'}
+                secondary={
+                  loading
+                    ? undefined
+                    : 'Publish a page or blog post and it will show up here.'
+                }
+              />
+            </ListItem>
+          )}
+          {activity.map((item, index) => (
+            <ListItem key={index} divider={index < activity.length - 1}>
               <ListItemIcon sx={{ minWidth: 40, color: 'text.secondary' }}>
-                {item.icon}
+                {item.kind === 'blog' ? (
+                  <ArticleIcon fontSize="small" />
+                ) : (
+                  <EditIcon fontSize="small" />
+                )}
               </ListItemIcon>
-              <ListItemText primary={item.text} secondary={item.time} />
+              <ListItemText primary={item.text} secondary={timeAgo(item.when)} />
             </ListItem>
           ))}
         </List>

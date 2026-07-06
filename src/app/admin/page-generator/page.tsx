@@ -104,8 +104,14 @@ export default function PageGeneratorPage() {
         <Typography variant="h4" component="h1" gutterBottom>
           Page Generator
         </Typography>
-        <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
+        <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
           Generate city + sub-type pages or copy existing pages to new cities
+        </Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+          Note: the {'{{variable}}'} placeholders below are expanded once into
+          the page content when a page is generated. They are separate from the{' '}
+          {'{TOKEN}'} placeholders in SEO Meta Templates, which are resolved on
+          every page view for meta titles/descriptions.
         </Typography>
 
         <Tabs

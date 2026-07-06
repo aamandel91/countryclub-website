@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   if (denied) return denied
 
   try {
-    const result = await listPeople(20, 0)
+    const result = await listPeople(100, 0)
 
     const oneWeekAgo = new Date()
     oneWeekAgo.setDate(oneWeekAgo.getDate() - 7)
