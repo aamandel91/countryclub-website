@@ -12,15 +12,15 @@ import type { BackendTenantConfig } from '../tenant.config.js'
 
 export const tenant: BackendTenantConfig = {
   brand: {
-    siteName: 'SFL Country Club Homes',
+    siteName: 'Florida Country Club Homes',
     teamName: 'The Mandel Team',
     leaderName: 'Andy Mandel',
     leaderYearsExperience: 14,
     brokerage: 'eXp Realty',
     brokerageLuxury: 'eXp Luxury',
-    domain: 'sflcountryclubhomes.com',
-    domainDisplay: 'SFLCountryClubHomes.com',
-    siteUrl: 'https://sflcountryclubhomes.com'
+    domain: 'floridacountryclubhomes.com',
+    domainDisplay: 'FloridaCountryClubHomes.com',
+    siteUrl: 'https://www.floridacountryclubhomes.com'
   },
   contact: {
     notificationsEmail: 'andy@mandelteam.com',

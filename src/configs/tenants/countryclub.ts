@@ -1,5 +1,5 @@
 /**
- * SFL COUNTRY CLUB HOMES tenant.
+ * FLORIDA COUNTRY CLUB HOMES tenant.
  *
  * Currently identical to Florida Home Finder EXCEPT brand.siteName,
  * brand.domain, brand.domainDisplay, and brand.siteUrl. Edit this file to
@@ -25,16 +25,16 @@ const ADDRESS = {
 
 export const tenant: TenantConfig = {
   brand: {
-    siteName: 'SFL Country Club Homes',
+    siteName: 'Florida Country Club Homes',
     teamName: 'The Mandel Team',
     leaderName: 'Andy Mandel',
     leaderYearsExperience: 14,
     slogan: 'The agent you work with matters.',
     brokerage: 'eXp Realty',
     brokerageLuxury: 'eXp Luxury',
-    domain: 'sflcountryclubhomes.com',
-    domainDisplay: 'SFLCountryClubHomes.com',
-    siteUrl: 'https://sflcountryclubhomes.com'
+    domain: 'floridacountryclubhomes.com',
+    domainDisplay: 'FloridaCountryClubHomes.com',
+    siteUrl: 'https://www.floridacountryclubhomes.com'
   },
   contact: {
     phone: PHONE_DISPLAY,
@@ -104,7 +104,7 @@ export const tenant: TenantConfig = {
     logo: {
       src: '/logo.svg',
       footerSrc: '/logo-footer.svg',
-      alt: 'SFL Country Club Homes',
+      alt: 'Florida Country Club Homes',
       width: 36,
       height: 36,
       footerWidth: 80,
