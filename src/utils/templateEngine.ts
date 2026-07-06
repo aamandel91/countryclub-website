@@ -198,6 +198,40 @@ export interface ParsedCleanSlug {
   neighborhood?: string
 }
 
+const RESERVED_FIRST_SEGMENTS = new Set([
+  'about',
+  'account',
+  'admin',
+  'ai-search',
+  'api',
+  'auth',
+  'blog',
+  'city',
+  'compare',
+  'compare-clubs',
+  'contact',
+  'dashboard',
+  'estimate',
+  'home-value',
+  'homedetails',
+  'homes',
+  'listing',
+  'listings',
+  'login',
+  'login2',
+  'membership-guide',
+  'neighborhood',
+  'open-house',
+  'property',
+  'recently-viewed',
+  'root',
+  'search',
+  'sell',
+  'sitemaps',
+  'unsubscribe',
+  '_next'
+])
+
 /**
  * Parse a clean URL slug array into structured params.
  *
@@ -224,6 +258,11 @@ export function parseCleanSlug(slugs: string[]): ParsedCleanSlug | null {
 
   const city = slugs[0]
   if (!city) return null
+
+  // Real app-route prefixes and infra paths. A URL under one of these only
+  // reaches the catch-all when the specific sub-route doesn't exist (e.g.
+  // /admin/nonexistent) and must 404 instead of rendering as a city page.
+  if (RESERVED_FIRST_SEGMENTS.has(city)) return null
 
   // Single-segment: property-type aggregate page if it matches a known
   // subtype slug; otherwise treated as a city page. Subtype slugs are

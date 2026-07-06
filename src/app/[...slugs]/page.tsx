@@ -120,21 +120,70 @@ export async function generateMetadata(
   props: CleanPageProps
 ): Promise<Metadata> {
   const { slugs } = await props.params
+  const fullSlug = slugs.join('/')
+
+  let cmsPage: ContentPage | null = null
+  try {
+    cmsPage = await APIContentPages.getPageBySlug(fullSlug)
+  } catch {
+    // No CMS page
+  }
+  const hasCmsContent = !!(cmsPage && cmsPage.status === 'published')
+
+  const base = await generateAreaMetadata(props, hasCmsContent)
+  if (!hasCmsContent || !cmsPage) return base
+
+  // A published CMS page is what actually renders on this slug (see
+  // renderCmsPage), so its per-page SEO fields override the
+  // template-generated metadata wherever they are set.
+  const baseTitle = typeof base.title === 'string' ? base.title : undefined
+  const title = cmsPage.meta_title || baseTitle || cmsPage.title
+  const description =
+    cmsPage.meta_description || (base.description ?? undefined)
+  const canonical =
+    cmsPage.canonical_url ||
+    (base.alternates?.canonical as string | undefined) ||
+    `${tenant.brand.siteUrl}/${fullSlug}`
+  const ogImages = cmsPage.featured_image_url
+    ? [{ url: cmsPage.featured_image_url, width: 1200, height: 630 }]
+    : base.openGraph?.images
+
+  return {
+    ...base,
+    title,
+    description,
+    ...(cmsPage.meta_keywords?.length
+      ? { keywords: cmsPage.meta_keywords }
+      : {}),
+    ...(cmsPage.robots ? { robots: cmsPage.robots } : {}),
+    alternates: { ...base.alternates, canonical },
+    openGraph: {
+      ...base.openGraph,
+      title,
+      description,
+      ...(ogImages ? { images: ogImages } : {})
+    },
+    twitter: {
+      ...base.twitter,
+      title,
+      description,
+      ...(cmsPage.featured_image_url
+        ? { images: [cmsPage.featured_image_url] }
+        : {})
+    }
+  }
+}
+
+async function generateAreaMetadata(
+  props: CleanPageProps,
+  hasCmsContent: boolean
+): Promise<Metadata> {
+  const { slugs } = await props.params
   const parsed = parseCleanSlug(slugs)
   if (!parsed) return {}
 
   const baseUrl = tenant.brand.siteUrl
   const cityName = slugToDisplayName(parsed.city)
-
-  // Check CMS content for scoring
-  const fullSlug = slugs.join('/')
-  let hasCmsContent = false
-  try {
-    const cmsPage = await APIContentPages.getPageBySlug(fullSlug)
-    hasCmsContent = !!(cmsPage && cmsPage.status === 'published')
-  } catch {
-    // No CMS page
-  }
 
   switch (parsed.pageType) {
     case 'property-type': {
@@ -942,7 +991,9 @@ async function renderSubTypePage(
     <PageTemplate>
       <StructuredData data={breadcrumbSchema(breadcrumbItems)} />
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <PageWithSidebar sidebar={<CitySidebar city={cityName} />}>
+        <PageWithSidebar
+          sidebar={<CitySidebar city={cityName} pageType="subtype" />}
+        >
           <Typography
             variant="h3"
             component="h1"
@@ -1064,7 +1115,11 @@ async function renderNeighborhoodPage(
       <Container maxWidth="lg" sx={{ py: 4 }}>
         <PageWithSidebar
           sidebar={
-            <CitySidebar city={cityName} neighborhood={neighborhoodName} />
+            <CitySidebar
+              city={cityName}
+              neighborhood={neighborhoodName}
+              pageType="neighborhood"
+            />
           }
         >
           <Typography
@@ -1158,7 +1213,9 @@ async function renderZipPage(
     <PageTemplate>
       <StructuredData data={breadcrumbSchema(breadcrumbItems)} />
       <Container maxWidth="lg" sx={{ py: 4 }}>
-        <PageWithSidebar sidebar={<CitySidebar city={cityName} />}>
+        <PageWithSidebar
+          sidebar={<CitySidebar city={cityName} pageType="zip" />}
+        >
           <Typography
             variant="h3"
             component="h1"
