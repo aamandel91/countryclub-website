@@ -1,6 +1,35 @@
 import dayjs from 'dayjs'
 
-import { getLastMonthes, type WidgetsData } from './utils'
+// `import type` (not `import { type ... }`): the inline form still emits a
+// bare runtime import of ./utils, and utils imports values back from this
+// module — a circular init that throws "Cannot access 'X' before
+// initialization" and crashed /estimate into its error boundary.
+import type { WidgetsData } from './utils'
+
+type MonthDateFormat = 'YYYY-MM' | 'MMM YYYY'
+
+const formatMonth = (date: dayjs.Dayjs, format: MonthDateFormat) =>
+  date.format(format)
+
+export type MonthData = {
+  date: string
+  label: string
+}
+
+// Lives here (not utils.ts) because this module consumes it at init time;
+// utils.ts re-exports it for existing call sites.
+export const getLastMonthes = (): MonthData[] => {
+  const months = new Array(4).fill(null)
+
+  return months.reduce((acc, _, index) => {
+    const date = dayjs().subtract(index, 'month')
+    acc[index] = {
+      date: formatMonth(date, 'YYYY-MM'),
+      label: formatMonth(date, 'MMM YYYY')
+    }
+    return acc
+  }, [])
+}
 
 const lastMonthes = getLastMonthes()
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import { useSearchParams } from 'next/navigation'
 
@@ -10,13 +10,9 @@ import { useSearchParams } from 'next/navigation'
 // (see LazyDialog below), keeping their form stacks (react-hook-form, Joi,
 // libphonenumber) out of every page's initial bundle.
 import CookieDialog from '@shared/Dialogs/CookieDialog'
+import LazyDialog from '@shared/Dialogs/LazyDialog'
 
-import {
-  type DialogName,
-  hasDialog,
-  useDialog,
-  useDialogContext
-} from 'providers/DialogProvider'
+import { hasDialog, useDialogContext } from 'providers/DialogProvider'
 import { useFeatures } from 'providers/FeaturesProvider'
 
 const AuthDialog = dynamic(() => import('@shared/Dialogs/AuthDialog'), {
@@ -37,25 +33,6 @@ const SaveSearchRemoveDialog = dynamic(
   () => import('@shared/Dialogs/SaveSearchRemoveDialog'),
   { ssr: false }
 )
-
-// Mounts (and thereby code-loads) a dialog the first time it becomes
-// visible, then keeps it mounted so close animations and repeat opens work.
-const LazyDialog = ({
-  name,
-  children
-}: {
-  name: DialogName
-  children: React.ReactNode
-}) => {
-  const { visible } = useDialog(name)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    if (visible) setMounted(true)
-  }, [visible])
-
-  return mounted ? children : null
-}
 
 const DialogWindows = () => {
   const features = useFeatures()

@@ -1,4 +1,6 @@
-import { type EstimatePayload } from '@configs/estimate'
+// `import type` + the types module directly: `{ type X }` from the barrel
+// still emits a runtime import that chains schema.ts (Joi) site-wide.
+import type { EstimatePayload } from '@configs/estimate/types'
 
 import {
   formatDate,

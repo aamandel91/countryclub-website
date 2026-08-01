@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic'
 
 import { Box } from '@mui/material'
 
-import { PropertyDetailLayout } from '@/components/property-detail'
+import PropertyDetailLayout from '@/components/property-detail/PropertyDetailLayout'
 import { usePropertyViewTracking } from '@/hooks/useTrafficSource'
 
 import { type HistoryItemType, type Property } from 'services/API'

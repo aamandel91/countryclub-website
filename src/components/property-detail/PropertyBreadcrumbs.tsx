@@ -58,7 +58,7 @@ const PropertyBreadcrumbs: React.FC<PropertyBreadcrumbsProps> = ({
   // State (breadcrumb TEXT shows Florida, link goes to search)
   if (state) {
     items.push(
-      <Link key="state" underline="hover" sx={linkSx} href="/search?state=FL">
+      <Link key="state" underline="hover" sx={linkSx} href="/search/gallery?state=FL">
         Florida
       </Link>
     )

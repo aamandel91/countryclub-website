@@ -113,7 +113,7 @@ const MembershipGuidePage = () => {
         <Button variant="contained" href="/contact">
           Ask Us About a Club
         </Button>
-        <Button variant="outlined" href="/search">
+        <Button variant="outlined" href="/search/gallery">
           Search Club Homes
         </Button>
       </Box>

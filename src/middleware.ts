@@ -38,6 +38,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // --- Bare /search has no page of its own ---
+  // Without this it falls through to the [...slugs] city catch-all and
+  // renders a bogus "0 Homes for Sale in Search, FL" page. 301 to the
+  // gallery layout, keeping any query params (filters, county, keywords).
+  if (url.pathname === '/search') {
+    url.pathname = '/search/gallery'
+    return NextResponse.redirect(url, 301)
+  }
+
   // --- Estimate landing page as site root ---
   // When the rootPage feature is 'estimate', serve the estimate route at '/'
   // via rewrite (URL stays '/'). Doing this here — instead of importing the
@@ -84,7 +93,7 @@ export function middleware(request: NextRequest) {
 
     if (segments.length === 0) {
       // /florida → redirect to search
-      url.pathname = '/search'
+      url.pathname = '/search/gallery'
       return NextResponse.redirect(url, 301)
     }
 
@@ -95,7 +104,7 @@ export function middleware(request: NextRequest) {
 
       if (remaining.length === 0) {
         // /florida/broward-county → redirect to search with county filter
-        url.pathname = '/search'
+        url.pathname = '/search/gallery'
         return NextResponse.redirect(url, 301)
       }
 

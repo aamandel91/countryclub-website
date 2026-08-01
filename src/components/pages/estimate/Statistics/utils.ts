@@ -1,4 +1,3 @@
-import dayjs from 'dayjs'
 import deepmerge from 'deepmerge'
 
 import { TYPE_CONDO } from '@configs/filter-types'
@@ -10,6 +9,10 @@ import { capitalize, joinNonEmpty } from 'utils/strings'
 
 import { dates, defaultWidgetData, dropCurrentMonth } from './constants'
 
+// getLastMonthes moved to constants.ts (it's consumed there at module init);
+// re-exported here so existing imports keep working.
+export { getLastMonthes, type MonthData } from './constants'
+
 export const getPropertyClass = (payload: any): PropertyClass => {
   const { propertyType = '' } = payload?.details || {}
   if (TYPE_CONDO.includes(propertyType)) {
@@ -18,35 +21,12 @@ export const getPropertyClass = (payload: any): PropertyClass => {
   return 'residential'
 }
 
-type DateFormat = 'YYYY-MM' | 'MMMM YYYY' | 'MMM YYYY'
-
-const formatDate = (date: dayjs.Dayjs, format: DateFormat) =>
-  date.format(format)
-
-type MonthData = {
-  date: string
-  label: string
-}
-
 export const getLocationName = (params: LocationStatsParams): string => {
   const { name, area, city, neighborhood } = params
   return (
     name ||
     joinNonEmpty([area, city, neighborhood].flat().map(capitalize), ' / ')
   )
-}
-
-export const getLastMonthes = (): MonthData[] => {
-  const months = new Array(4).fill(null)
-
-  return months.reduce((acc, _, index) => {
-    const date = dayjs().subtract(index, 'month')
-    acc[index] = {
-      date: formatDate(date, 'YYYY-MM'),
-      label: formatDate(date, 'MMM YYYY')
-    }
-    return acc
-  }, [])
 }
 
 export type Widget = {

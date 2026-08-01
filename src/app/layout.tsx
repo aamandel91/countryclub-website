@@ -8,7 +8,10 @@ import { GlobalStyles } from '@mui/material'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
-  display: 'swap',
+  // 'optional': if the webfont isn't ready within ~100ms, the page keeps the
+  // fallback for that visit instead of repainting later — the late font swap
+  // was registering as a second, later LCP paint on mobile.
+  display: 'optional',
   variable: '--font-montserrat'
 })
 
