@@ -1,12 +1,16 @@
 import { type ReactNode, Suspense } from 'react'
+import dynamic from 'next/dynamic'
 
 import { Box, Stack } from '@mui/material'
 
 import { LoadingView } from 'components/atoms'
 
 import DialogWindows from './components/DialogWindows'
-import Footer from './components/Footer'
 import Header from './components/Header'
+
+// The footer is always below the fold; loading its hydration JS as a
+// separate chunk (still server-rendered) keeps it off the critical path.
+const Footer = dynamic(() => import('./components/Footer'))
 
 const PageTemplate = ({
   loading = false,

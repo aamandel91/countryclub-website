@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+
 import {
   blockedCountries,
   geoBlockingEnabled
 } from '@/configs/defaults/geo-blocking'
+import routes from '@/configs/defaults/routes'
+import { features } from '@/features'
 
 /**
  * County slug pattern — matches slugs like "broward-county", "palm-beach-county"
@@ -33,6 +36,20 @@ export function middleware(request: NextRequest) {
     )
   ) {
     return NextResponse.next()
+  }
+
+  // --- Estimate landing page as site root ---
+  // When the rootPage feature is 'estimate', serve the estimate route at '/'
+  // via rewrite (URL stays '/'). Doing this here — instead of importing the
+  // estimate page inside app/page.tsx — keeps the estimate page's heavy
+  // client bundle (recharts, date pickers, property templates) off the
+  // homepage for every other tenant.
+  if (
+    url.pathname === '/' &&
+    (features as { rootPage?: string }).rootPage === 'estimate'
+  ) {
+    url.pathname = routes.estimate
+    return NextResponse.rewrite(url)
   }
 
   // --- Geo-Blocking ---

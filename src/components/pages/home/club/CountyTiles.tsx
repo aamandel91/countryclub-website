@@ -65,7 +65,11 @@ const CountyTiles = () => (
     <Box
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' },
+        gridTemplateColumns: {
+          xs: '1fr',
+          sm: 'repeat(2, 1fr)',
+          md: 'repeat(5, 1fr)'
+        },
         gap: '2px'
       }}
     >
@@ -73,7 +77,15 @@ const CountyTiles = () => (
         const clubCount = CLUBS.filter((c) => c.county === tile.county).length
 
         return (
-          <Link key={tile.key} href={tile.href} style={{ textDecoration: 'none' }}>
+          // prefetch={false}: these point at the /search route, whose JS
+          // bundle (mapbox-gl, search UI) is the largest in the app —
+          // viewport prefetch would download it during homepage load.
+          <Link
+            key={tile.key}
+            href={tile.href}
+            prefetch={false}
+            style={{ textDecoration: 'none' }}
+          >
             <Box
               sx={{
                 height: { xs: '200px', sm: '240px', md: '300px' },

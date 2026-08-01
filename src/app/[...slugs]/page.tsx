@@ -21,10 +21,10 @@ import {
   getSubTypeBySlug,
   subTypes
 } from '@configs/page-generation'
-import { PageTemplate } from '@templates'
 import PageWithSidebar from '@/components/layouts/PageWithSidebar'
 import AboutTheArea from '@/components/property-detail/sections/AboutTheArea'
 import CitySidebar from '@/components/sidebar/CitySidebar'
+import PageTemplate from '@/components/templates/PageTemplate'
 import { tenant } from '@/configs/tenant.config'
 import AreaValueTrends from '@shared/AreaValueTrends'
 import ListingsGrid from '@shared/ListingsGrid'

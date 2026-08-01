@@ -19,7 +19,6 @@ import {
   type AuthCallbackResponse,
   type AuthProvider
 } from 'services/API'
-import { sanitizePhoneNumber } from 'utils/properties/sanitizers'
 import {
   clearTokenSync,
   expired,
@@ -191,6 +190,10 @@ const UserProvider = ({ children }: { children: ReactNode }) => {
     values: OtpLoginValues
   ): Promise<{ status: number; data?: any }> => {
     const { fname, lname, email, phone } = values
+    // Lazy: UserProvider mounts on every page, and utils/phone carries the
+    // libphonenumber runtime (~30KB gz). Load it only when a login actually
+    // happens instead of shipping it in every page's initial bundle.
+    const { sanitizePhoneNumber } = await import('utils/phone')
     const loginFields = {
       email,
       ...(phone && { phone: sanitizePhoneNumber(phone) })

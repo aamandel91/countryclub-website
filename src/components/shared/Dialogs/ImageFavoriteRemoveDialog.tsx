@@ -14,7 +14,7 @@ import {
 import { useDialog } from 'providers/DialogProvider'
 import { useImageFavorites } from 'providers/ImageFavoritesProvider'
 
-import { BaseResponsiveDialog } from '.'
+import BaseResponsiveDialog from './BaseResponsiveDialog'
 
 const dialogName = 'remove-image'
 

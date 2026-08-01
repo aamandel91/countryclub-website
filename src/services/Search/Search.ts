@@ -1,14 +1,14 @@
 import mapConfig from '@configs/map'
 
 import { type ApiBounds, type ApiQueryParams, APISearch } from 'services/API'
-// Do not import the 'services/Map' barrel statically: it chains to
-// MarkerExtension -> mapbox-gl runtime (~1.5MB) and this service is pulled
-// into the site-wide Header. MapSearch is HTTP-only; the live map singleton
-// is loaded lazily (instant on map pages where mapbox is already in memory).
+// Do not import the 'services/Map' barrel here — not even dynamically: it
+// chains to MarkerExtension -> mapbox-gl runtime (~1.5MB), and because this
+// service is reachable from server components, Next.js would register those
+// client modules on every route. MapSearch is HTTP-only; the live map
+// singleton comes from the dependency-free liveMap registry (set by
+// MapService when a map mounts).
+import { getLiveMap } from 'services/Map/liveMap'
 import MapSearch from 'services/Map/MapSearch'
-
-const getLiveMap = async () =>
-  (await import('services/Map')).default.map
 import { processParams } from 'services/Search/adapter'
 import { calcBoundsAtZoom, calcZoomLevel } from 'utils/map'
 

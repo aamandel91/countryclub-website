@@ -14,7 +14,7 @@ import PropertyDetailsProvider from 'providers/PropertyDetailsProvider'
 import PropertyProvider from 'providers/PropertyProvider'
 import { useUser } from 'providers/UserProvider'
 
-import { PageTemplate } from '.'
+import PageTemplate from './PageTemplate'
 
 interface PropertyPageTemplateProps {
   property: Property

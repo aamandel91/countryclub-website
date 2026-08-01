@@ -19,7 +19,7 @@ import { useFeatures } from 'providers/FeaturesProvider'
 import useBreakpoints from 'hooks/useBreakpoints'
 import { getCDNPath } from 'utils/urls'
 
-import { BaseFullscreenDialog } from '.'
+import BaseFullscreenDialog from './BaseFullscreenDialog'
 
 const dialogName = 'fullscreen-gallery'
 

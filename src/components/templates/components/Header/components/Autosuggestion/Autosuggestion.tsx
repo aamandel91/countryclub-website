@@ -24,16 +24,14 @@ import {
   type MapboxAddress,
   type Property
 } from 'services/API'
-// IMPORTANT: do not import the 'services/Map' barrel here. The Header renders
-// on every page, and the barrel chains to MarkerExtension -> mapbox-gl runtime
-// (~700KB), which would ship the map library site-wide. MapSearch is HTTP-only.
+// IMPORTANT: do not import the 'services/Map' barrel here — not even
+// dynamically. The Header renders on every page, and the barrel chains to
+// MarkerExtension -> mapbox-gl runtime (~700KB); a dynamic import from code
+// reachable by server components still registers those client modules on
+// every route. MapSearch is HTTP-only; the live map singleton comes from the
+// dependency-free liveMap registry (set by MapService when a map mounts).
+import { getLiveMap } from 'services/Map/liveMap'
 import MapSearch from 'services/Map/MapSearch'
-
-// Lazy accessor for the live map singleton. On map pages mapbox is already
-// loaded so this resolves instantly; on every other page it stays out of the
-// bundle and `map` is undefined (same behavior as before).
-const getLiveMap = async () =>
-  (await import('services/Map')).default.map
 import SearchService from 'services/Search'
 import { useLocations } from 'providers/LocationsProvider'
 import { type MapPosition } from 'providers/MapOptionsProvider'
@@ -138,7 +136,6 @@ const Autosuggestion = ({
   const [locations, setLocations] = useState<AutosuggestionOption[]>([])
 
   const abortRef = useRef<AbortController | null>(null)
-
 
   const handleButtonClick = async () => {
     const map = await getLiveMap()

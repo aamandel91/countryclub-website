@@ -14,7 +14,7 @@ import {
 import { useDialog } from 'providers/DialogProvider'
 import { useFavorites } from 'providers/FavoritesProvider'
 
-import { BaseResponsiveDialog } from '.'
+import BaseResponsiveDialog from './BaseResponsiveDialog'
 
 const dialogName = 'remove-favorite'
 

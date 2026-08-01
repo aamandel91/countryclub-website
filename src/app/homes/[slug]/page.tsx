@@ -15,12 +15,13 @@ import {
 } from '@mui/material'
 
 import content from '@configs/content'
-import { Property404Template, PropertyPageTemplate } from '@templates'
 import {
   NotifyWhenListed,
   PropertyTransactionHistory
 } from '@/components/property-detail'
 import AboutTheArea from '@/components/property-detail/sections/AboutTheArea'
+import Property404Template from '@/components/templates/Property404Template'
+import PropertyPageTemplate from '@/components/templates/PropertyPageTemplate'
 import { tenant } from '@/configs/tenant.config'
 import { scorePropertyPage } from '@/utils/propertyPageScoring'
 import StructuredData from '@shared/StructuredData'

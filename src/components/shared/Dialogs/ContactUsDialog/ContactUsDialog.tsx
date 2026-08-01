@@ -2,8 +2,8 @@ import React from 'react'
 
 import { DialogTitle } from '@mui/material'
 
+import BaseResponsiveDialog from '../BaseResponsiveDialog'
 import { DialogCloseButton } from '../components'
-import { BaseResponsiveDialog } from '..'
 
 import { ContactUsForm } from '.'
 
