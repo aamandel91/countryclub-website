@@ -1,7 +1,6 @@
 import React from 'react'
-import dynamic from 'next/dynamic'
 
-import { Box, Skeleton, Typography } from '@mui/material'
+import { Box, Typography } from '@mui/material'
 
 import { tenant } from '@/configs/tenant.config'
 import {
@@ -18,40 +17,11 @@ import {
   fetchAreaMarketStats,
   fetchAreaSchools
 } from './areaDataFetch'
-
-// Lazy-loaded client components so they don't block the initial PDP render.
-const NeighborhoodDemographics = dynamic(
-  () => import('./NeighborhoodDemographics'),
-  {
-    loading: () => (
-      <Skeleton
-        variant="rectangular"
-        height={180}
-        sx={{ mb: 3, borderRadius: 1 }}
-      />
-    )
-  }
-)
-
-const LocalSchools = dynamic(() => import('./LocalSchools'), {
-  loading: () => (
-    <Skeleton
-      variant="rectangular"
-      height={240}
-      sx={{ mb: 3, borderRadius: 1 }}
-    />
-  )
-})
-
-const MarketStatistics = dynamic(() => import('./MarketStatistics'), {
-  loading: () => (
-    <Skeleton
-      variant="rectangular"
-      height={320}
-      sx={{ mb: 3, borderRadius: 1 }}
-    />
-  )
-})
+// The demographics/schools/market-stats sections lazy-load inside this
+// client wrapper. Do NOT `next/dynamic` them from this server component —
+// that registers them as eager client entries and ships recharts in the
+// initial JS of every page that renders AboutTheArea (PDP, city, CMS pages).
+import AreaSections from './AreaSections'
 
 interface AboutTheAreaProps {
   cityName?: string
@@ -142,19 +112,13 @@ const AboutTheArea = async ({
       <Typography variant="h4" component="h2" fontWeight={700} sx={{ mb: 2 }}>
         {heading}
       </Typography>
-      {demographics && (
-        <NeighborhoodDemographics
-          cityName={cityName}
-          coordinates={coordinates}
-          initialData={demographics}
-        />
-      )}
-      {schools && schools.length > 0 && (
-        <LocalSchools coordinates={coordinates} initialData={schools} />
-      )}
-      {marketStats && (
-        <MarketStatistics cityName={cityName} initialData={marketStats} />
-      )}
+      <AreaSections
+        cityName={cityName}
+        coordinates={coordinates}
+        demographics={demographics}
+        schools={schools}
+        marketStats={marketStats}
+      />
     </Box>
   )
 }

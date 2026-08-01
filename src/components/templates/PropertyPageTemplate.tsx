@@ -1,11 +1,11 @@
 'use client'
 
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
+import dynamic from 'next/dynamic'
 
 import { Box } from '@mui/material'
 
 import { PropertyDetailLayout } from '@/components/property-detail'
-import PropertyRegistrationDialog from '@/components/shared/Dialogs/PropertyRegistrationDialog'
 import { usePropertyViewTracking } from '@/hooks/useTrafficSource'
 
 import { type HistoryItemType, type Property } from 'services/API'
@@ -15,6 +15,15 @@ import PropertyProvider from 'providers/PropertyProvider'
 import { useUser } from 'providers/UserProvider'
 
 import PageTemplate from './PageTemplate'
+
+// The registration gate carries the auth/signup form stack (react-hook-form,
+// Joi validators, libphonenumber) — load it only once the view-tracking hook
+// actually asks to show it, so anonymous property views don't pay for it in
+// the initial bundle.
+const PropertyRegistrationDialog = dynamic(
+  () => import('@/components/shared/Dialogs/PropertyRegistrationDialog'),
+  { ssr: false }
+)
 
 interface PropertyPageTemplateProps {
   property: Property
@@ -47,6 +56,13 @@ const PropertyPageTemplate = ({
     }
   }, [user])
 
+  // Mount (and thereby code-load) the registration dialog the first time it
+  // becomes visible, then keep it mounted so the close animation works.
+  const [registrationMounted, setRegistrationMounted] = useState(false)
+  useEffect(() => {
+    if (shouldShowRegistration) setRegistrationMounted(true)
+  }, [shouldShowRegistration])
+
   const propertyAddress = property.address
     ? `${[property.address.streetNumber, property.address.streetName, property.address.streetSuffix].filter(Boolean).join(' ')}, ${property.address.city}, ${property.address.state} ${property.address.zip}`
     : 'this property'
@@ -65,7 +81,7 @@ const PropertyPageTemplate = ({
       </PropertyProvider>
 
       {/* Show registration modal for non-authenticated users */}
-      {!user && (
+      {!user && registrationMounted && (
         <PropertyRegistrationDialog
           open={shouldShowRegistration}
           onClose={dismissRegistration}

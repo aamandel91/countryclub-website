@@ -1,6 +1,9 @@
 import { type Position } from 'geojson'
 
-import { type EstimateData } from '@configs/estimate'
+// Import from the types module directly — the '@configs/estimate' barrel
+// re-exports schema.ts (Joi + validators), and this types file is imported
+// by nearly every bundle in the app.
+import { type EstimateData } from '@configs/estimate/types'
 
 export type ApiClass = 'condo' | 'residential' | 'commercial'
 
