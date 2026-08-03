@@ -30,7 +30,6 @@ import {
   generatePropertyBreadcrumbJsonLd,
   generatePropertyJsonLd
 } from 'utils/propertySchema'
-import { parseAddressSlug } from 'utils/propertyUrls'
 import { getProtocolHost } from 'utils/urls'
 
 import {
@@ -111,7 +110,9 @@ export async function generateMetadata(
   props: HomesPageProps
 ): Promise<Metadata> {
   const params = await props.params
-  const parsed = parseAddressSlug(params.slug)
+  // Fetch property data for scoring — also returns the parsed address,
+  // enriched with the matched listing's real street/city split
+  const { listings, parsed } = await fetchAddressListings(params.slug)
 
   if (!parsed) {
     return content.missingPropertyMetadata
@@ -129,9 +130,6 @@ export async function generateMetadata(
 
   const title = `${titleStreet}, ${titleCity}, ${state.toUpperCase()} ${zip}`
   const description = `View property details, price history, and market data for ${title}. Get notified when this home is listed for sale.`
-
-  // Fetch property data for scoring
-  const { listings } = await fetchAddressListings(params.slug)
   const { active, pending, mostRecentSold } = categorizeListings(listings)
   const primaryProperty = active || pending || mostRecentSold || listings[0]
   const history = buildHistory(listings)
