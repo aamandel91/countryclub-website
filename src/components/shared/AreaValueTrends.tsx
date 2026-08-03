@@ -226,7 +226,7 @@ const AreaValueTrends: React.FC<AreaValueTrendsProps> = ({
   const fetchData = useCallback(async () => {
     try {
       const response = await APISearchCSR.searchListings({
-        boardId: 110,
+        boardId: 175,
         city,
         ...(neighborhood ? { neighborhood } : {}),
         status: 'A',

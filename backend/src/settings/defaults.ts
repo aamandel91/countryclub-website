@@ -7,7 +7,7 @@ const proximitySearchConfig = {
   long: '-82.0',
   radius_m: 150_000_000
 }
-const boardId = 110 // Repliers Sample Data Board (use correct boardId from /boards endpoint)
+const boardId = 175 // Florida MLS board (from Repliers /boards endpoint)
 
 // just follow the AppConfig structure
 export default {

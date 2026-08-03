@@ -12,7 +12,7 @@ import type { RemarketingPropertyData } from './types'
 
 const baseUrl = process.env.NEXT_PUBLIC_APP_DOMAIN || 'https://example.com'
 const useCSR = !!process.env.NEXT_PUBLIC_REPLIERS_CSR_KEY
-const defaultBoardId = useCSR ? 110 : 2
+const defaultBoardId = 175
 
 function mapAvailability(
   status: string,

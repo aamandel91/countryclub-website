@@ -60,9 +60,9 @@ class APISearch extends APIBase {
     // Map any proxy-specific param names to CSR API names
     const params = { ...getParams }
 
-    // Ensure boardId defaults to 110 for CSR (Florida board)
+    // Ensure boardId defaults to 175 for CSR (Florida board)
     if (!params.boardId) {
-      params.boardId = 110
+      params.boardId = 175
     }
 
     // Rename pageSize to resultsPerPage if present

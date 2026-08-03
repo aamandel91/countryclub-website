@@ -262,7 +262,7 @@ const PropertyValueEstimate: React.FC<PropertyValueEstimateProps> = ({
   estimate: initialEstimate,
   listPrice,
   mlsNumber,
-  boardId = 110
+  boardId = 175
 }) => {
   const [estimate, setEstimate] = useState<PropertyEstimate | undefined>(
     initialEstimate

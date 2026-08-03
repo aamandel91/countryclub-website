@@ -11,7 +11,7 @@ import { APISearch } from 'services/API'
 import APISearchCSR from 'services/API/APISearchCSR'
 
 const useCSR = !!process.env.NEXT_PUBLIC_REPLIERS_CSR_KEY
-const defaultBoardId = useCSR ? 110 : searchConfig.defaultBoardId
+const defaultBoardId = useCSR ? 175 : searchConfig.defaultBoardId
 
 /**
  * Data fetching service for the page generation engine.

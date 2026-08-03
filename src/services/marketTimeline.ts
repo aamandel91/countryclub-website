@@ -63,7 +63,7 @@ export async function fetchMarketTimeline(
 
   try {
     const result = await APISearchCSR.searchListings({
-      boardId: 110,
+      boardId: 175,
       city: params.city,
       propertyType: params.propertyType,
       status: 'U',

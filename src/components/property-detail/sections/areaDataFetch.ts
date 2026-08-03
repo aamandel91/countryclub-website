@@ -185,7 +185,7 @@ export async function fetchAreaMarketStats(
   try {
     const [active, soldHistory] = await Promise.all([
       APISearchCSR.searchListings({
-        boardId: 110,
+        boardId: 175,
         city,
         status: 'A',
         listings: false,
@@ -195,7 +195,7 @@ export async function fetchAreaMarketStats(
         statistics: 'avg-listPrice,med-listPrice'
       } as any).catch(() => null),
       APISearchCSR.searchListings({
-        boardId: 110,
+        boardId: 175,
         city,
         status: 'U',
         lastStatus: 'Sld',

@@ -4,7 +4,7 @@ export async function fetchSimilarProperties(property: any, limit = 6) {
   try {
     const price = parseFloat(property.listPrice) || 0
     const result = await APISearchCSR.searchListings({
-      boardId: property.boardId || 110,
+      boardId: property.boardId || 175,
       city: property.address?.city,
       status: 'A',
       minPrice: Math.round(price * 0.7),
@@ -26,7 +26,7 @@ export async function fetchSimilarProperties(property: any, limit = 6) {
 export async function fetchMarketStats(
   city: string,
   state: string,
-  boardId = 110
+  boardId = 175
 ) {
   try {
     const result = await APISearchCSR.searchListings({

@@ -1,7 +1,7 @@
 import APIClientSide from './APIClientSide'
 import type { ApiQueryResponse, Property } from './types'
 
-const DEFAULT_BOARD_ID = 110
+const DEFAULT_BOARD_ID = 175
 
 export interface CSRSearchParams {
   boardId?: number

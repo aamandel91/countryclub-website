@@ -45,7 +45,7 @@ interface PPCFeedCache {
 
 const CSR_API_URL = 'https://csr-api.repliers.io'
 const CSR_API_KEY = process.env.NEXT_PUBLIC_REPLIERS_CSR_KEY || ''
-const BOARD_ID = 110
+const BOARD_ID = 175
 const CACHE_PATH = path.join(process.cwd(), 'data', 'ppc-feed-cache.json')
 const CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000 // 24 hours
 
