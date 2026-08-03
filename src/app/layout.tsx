@@ -8,12 +8,14 @@ import { GlobalStyles } from '@mui/material'
 
 const montserrat = Montserrat({
   subsets: ['latin'],
-  display: 'swap',
+  // 'optional': if the webfont isn't ready within ~100ms, the page keeps the
+  // fallback for that visit instead of repainting later — the late font swap
+  // was registering as a second, later LCP paint on mobile.
+  display: 'optional',
   variable: '--font-montserrat'
 })
 
 import content from '@configs/content'
-import { tenant } from '@/configs/tenant.config'
 import globalStyles from '@configs/theme/global'
 import TrackingInline from '@templates/TrackingInline'
 import GoogleTagManager, {
@@ -23,6 +25,7 @@ import GTMPageView from '@/components/analytics/GTMPageView'
 import RemarketingPixels from '@/components/analytics/RemarketingPixels'
 import SureSendPixel from '@/components/analytics/SureSendPixel'
 import AgentSubdomainSEO from '@/components/shared/AgentSubdomainSEO'
+import { tenant } from '@/configs/tenant.config'
 
 import { APISearch } from 'services/API'
 import { fetchFeatureOptions } from 'utils/features'
@@ -71,16 +74,11 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
             TLS, and TCP handshakes in parallel with HTML parsing. Saves
             ~100-300ms on first paint for any page that calls these origins. */}
         <link rel="preconnect" href="https://cdn.repliers.io" />
-        <link rel="preconnect" href="https://api.repliers.io" />
         <link rel="preconnect" href="https://csr-api.repliers.io" />
-        <link rel="preconnect" href="https://api.mapbox.com" />
-        <link rel="preconnect" href="https://events.mapbox.com" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
+        {/* Origins used later or only on some pages (mapbox on map pages, GTM
+            after hydration) get the cheaper dns-prefetch instead of holding
+            open early connections the first paint never uses. */}
+        <link rel="dns-prefetch" href="https://api.mapbox.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <meta
           name="format-detection"
@@ -117,7 +115,7 @@ const Layout = async ({ children }: { children: React.ReactNode }) => {
           src="https://cdn.userway.org/widget.js"
           data-account={process.env.NEXT_PUBLIC_USERWAY_ACCOUNT_ID || ''}
           data-position="6"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
         <GlobalStyles styles={globalStyles} />
         <Providers

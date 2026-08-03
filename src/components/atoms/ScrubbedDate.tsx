@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import { type Primitive } from 'utils/formatters'
 import { scrubbed } from 'utils/properties'
@@ -21,11 +20,11 @@ const ScrubbedDate = React.memo(
     defaultValue?: string
   }) => {
     if (scrubbed(value)) {
-      const scrubbedHtml = renderToStaticMarkup(
-        ScrubbedSkeleton({ value: defaultValue })
+      return (
+        <span>
+          <ScrubbedSkeleton value={defaultValue} />
+        </span>
       )
-      // eslint-disable-next-line react/no-danger
-      return <span dangerouslySetInnerHTML={{ __html: scrubbedHtml }} />
     }
     return <DateLabel value={value as string} />
   }

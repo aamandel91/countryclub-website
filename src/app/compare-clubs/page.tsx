@@ -3,7 +3,7 @@ import { type Metadata } from 'next'
 
 import { Box, Button, Typography } from '@mui/material'
 
-import { StaticPageTemplate } from '@templates'
+import StaticPageTemplate from '@/components/templates/StaticPageTemplate'
 import { tenant } from '@/configs/tenant.config'
 import StructuredData from '@shared/StructuredData'
 
@@ -46,8 +46,8 @@ const CompareClubsPage = () => {
       <Typography variant="body1" sx={{ mb: 4 }}>
         No two country clubs are alike — and neither are their price tags.
         Initiation fees, equity requirements, annual dues, amenities, and home
-        values vary widely between clubs, even within the same county. This
-        page will let you compare clubs side by side so you can shortlist the
+        values vary widely between clubs, even within the same county. This page
+        will let you compare clubs side by side so you can shortlist the
         communities that fit your budget and lifestyle before you ever tour a
         home.
       </Typography>
@@ -57,16 +57,20 @@ const CompareClubsPage = () => {
       </Typography>
       <Typography variant="body1" component="div" sx={{ mb: 4 }}>
         <ul>
-          <li>Membership type — equity vs. non-equity, mandatory vs. optional</li>
-          <li>Initiation fees, annual dues, and food &amp; beverage minimums</li>
+          <li>
+            Membership type — equity vs. non-equity, mandatory vs. optional
+          </li>
+          <li>
+            Initiation fees, annual dues, and food &amp; beverage minimums
+          </li>
           <li>Golf, racquet sports, fitness, dining, and social amenities</li>
           <li>Active listings, median home price, and price per square foot</li>
         </ul>
       </Typography>
 
       <Typography variant="body1" sx={{ mb: 3 }}>
-        The full comparison tool is on its way. Until then, we&apos;re happy
-        to run a personalized comparison for the clubs on your shortlist —
+        The full comparison tool is on its way. Until then, we&apos;re happy to
+        run a personalized comparison for the clubs on your shortlist —
         including current fee schedules we track across Broward, Palm Beach,
         Miami-Dade, and the Treasure Coast.
       </Typography>

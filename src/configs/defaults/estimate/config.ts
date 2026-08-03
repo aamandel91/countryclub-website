@@ -1,9 +1,13 @@
-import {
-  type EstimateListingType,
-  type FormFields,
-  type FormValues,
-  type StepsConfiguration
-} from '@configs/estimate'
+// `import type` from ./types directly: the inline `{ type X }` form against
+// the '@configs/estimate' barrel still emits a bare runtime import — a
+// self-import of this module's own barrel, which chains schema.ts (Joi) into
+// every bundle that touches this config.
+import type {
+  EstimateListingType,
+  FormFields,
+  FormValues,
+  StepsConfiguration
+} from './types'
 import {
   TYPE_CONDO,
   TYPE_MULTI_FAMILY,

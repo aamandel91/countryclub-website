@@ -1,7 +1,10 @@
 import queryString from 'query-string'
 
 import apiConfig from '@configs/api'
-import { stepNames } from '@configs/estimate'
+// Import from types directly: the '@configs/estimate' barrel re-exports
+// schema.ts (Joi + validators), which would drag Joi into every bundle that
+// touches URL helpers — including the root layout.
+import { stepNames } from '@configs/estimate/types'
 import routes from '@configs/routes'
 
 import { joinNonEmpty } from 'utils/strings'

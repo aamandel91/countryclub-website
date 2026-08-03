@@ -1,17 +1,15 @@
 import React from 'react'
 import type { Metadata } from 'next'
 
-import { PageTemplate } from '@templates'
-import { tenant } from '@/configs/tenant.config'
+// Direct import: the '@templates' barrel re-exports every page template
+// (property, dashboard, ...), whose static imports would otherwise land in
+// the homepage bundle.
+import PageTemplate from '@/components/templates/PageTemplate'
 import { siteSettings } from '@/configs/defaults/site-settings'
+import { tenant } from '@/configs/tenant.config'
 import HomePageContent from '@pages/home'
 import StructuredData from '@shared/StructuredData'
 
-import EstimatePage, {
-  generateMetadata as generateEstimateMetadata
-} from 'app/(Estimates)/estimate/[[...slugs]]/page'
-
-import { fetchFeatures } from 'utils/features'
 import { fetchFeaturedClubStats } from 'services/clubStats'
 import {
   breadcrumbSchema,
@@ -19,18 +17,13 @@ import {
   websiteSearchSchema
 } from 'utils/structuredData'
 
-// NOTE: Dynamically generate metadata for the Estimate Landing Page based on feature flags.
-// When manually setting rootPage with feature flags for the estimate page,
-// Next.js does not recognize EstimatePage as a page component and skips page-level metadata configuration.
-// To prevent this, metadata must be generated dynamically using feature flags.
-export const generateMetadata = async (props: any): Promise<Metadata> => {
-  const features = await fetchFeatures()
-
-  if (features.rootPage === 'estimate') {
-    // landing page metadata
-    return await generateEstimateMetadata(props)
-  }
-
+// NOTE: when the `rootPage` feature is set to 'estimate', middleware.ts
+// rewrites '/' to the estimate route before this module is ever hit — the
+// estimate page then serves its own content and metadata. Keeping the
+// estimate page out of this module's import graph matters: importing it here
+// (even behind `await import()`) registers its entire client bundle
+// (recharts, date pickers, the property templates, ...) on the homepage.
+export const generateMetadata = async (): Promise<Metadata> => {
   return {
     title:
       siteSettings.metaTitle ||
@@ -45,12 +38,7 @@ export const generateMetadata = async (props: any): Promise<Metadata> => {
   }
 }
 
-const HomePage = async (props: any) => {
-  const features = await fetchFeatures()
-
-  if (features.rootPage === 'estimate')
-    return await (<EstimatePage {...props} />)
-
+const HomePage = async () => {
   const orgSchema = organizationSchema()
   const breadcrumbs = breadcrumbSchema([
     { name: 'Home', url: tenant.brand.siteUrl }

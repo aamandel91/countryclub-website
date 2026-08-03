@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import {
   formatEnglishPrice,
@@ -22,11 +21,11 @@ const ScrubbedPrice = React.memo(
   }) => {
     const number = toSafeNumber(value)
     if (scrubbed(value) || !number) {
-      const scrubbedHtml = renderToStaticMarkup(
-        ScrubbedSkeleton({ value: defaultValue })
+      return (
+        <span>
+          <ScrubbedSkeleton value={defaultValue} />
+        </span>
       )
-      // eslint-disable-next-line react/no-danger
-      return <span dangerouslySetInnerHTML={{ __html: scrubbedHtml }} />
     } else {
       return <span>{formatEnglishPrice(number)}</span>
     }

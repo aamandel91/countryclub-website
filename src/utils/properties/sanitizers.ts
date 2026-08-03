@@ -1,8 +1,6 @@
 import i18nConfig from '@configs/i18n'
 import propsConfig from '@configs/properties'
 
-import parsePhoneNumber from 'libphonenumber-js/min'
-
 import { type PropertyAddress } from 'services/API'
 
 export const sanitizeScrubbed = (value: string) =>
@@ -41,12 +39,6 @@ export const sanitizeAddress = (address: PropertyAddress) => {
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')
     .toLowerCase()
-}
-
-export const sanitizePhoneNumber = (value: string | null | undefined) => {
-  if (!value) return ''
-  const phoneNumber = parsePhoneNumber(value, i18nConfig.phoneNumberLocale)
-  return (phoneNumber?.number || '').replace('+', '')
 }
 
 export const sanitizeEmail = (value: string | null | undefined) => {

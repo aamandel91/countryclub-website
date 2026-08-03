@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "type": "module",
   "private": true,
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "dev": "next dev",
     "dev:inspect": "cross-env NODE_OPTIONS='--inspect' next dev",
@@ -19,7 +22,8 @@
     "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage=false --no-watch --runInBand",
     "test:ci": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage=false --no-watch --runInBand --verbose=false --json --outputFile=./test-result.json",
     "test:coverage": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage --no-watch --silent",
-    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch --verbose"
+    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch --verbose",
+    "check:bundle": "node scripts/check-bundle-budget.mjs"
   },
   "lint-staged": {
     "*.{js,ts,jsx,tsx}": [

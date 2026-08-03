@@ -5,13 +5,12 @@ import Link from 'next/link'
 import { Box, Button, Chip, Container, Grid, Typography } from '@mui/material'
 
 import {
-  FEATURED_CLUBS,
   clubSearchHref,
-  type ClubStatsMap
+  type ClubStatsMap,
+  FEATURED_CLUBS
 } from '@/configs/clubs'
 
-const formatPrice = (n: number) =>
-  '$' + Math.round(n).toLocaleString('en-US')
+const formatPrice = (n: number) => '$' + Math.round(n).toLocaleString('en-US')
 
 const StatRow = ({ label, value }: { label: string; value: string }) => (
   <Box sx={{ display: 'flex', justifyContent: 'space-between', py: 0.5 }}>
@@ -72,8 +71,7 @@ const FeaturedClubs = ({ stats }: { stats?: ClubStatsMap }) => (
                   size="small"
                   sx={{
                     alignSelf: 'flex-start',
-                    bgcolor:
-                      club.county === 'Broward' ? '#C4A96E' : '#eee9dd',
+                    bgcolor: club.county === 'Broward' ? '#C4A96E' : '#eee9dd',
                     color: club.county === 'Broward' ? '#0F1621' : '#6b5f3e',
                     fontWeight: 600,
                     fontSize: '11px',
@@ -109,9 +107,12 @@ const FeaturedClubs = ({ stats }: { stats?: ClubStatsMap }) => (
                   )}
                 </Box>
 
+                {/* prefetch={false}: search-route links must not pull the
+                    map/search bundle during homepage load. */}
                 <Button
                   component={Link}
                   href={clubSearchHref(club)}
+                  prefetch={false}
                   variant="outlined"
                   fullWidth
                   sx={{

@@ -17,6 +17,8 @@ import dynamic from 'next/dynamic'
 
 import { Skeleton } from '@mui/material'
 
+import LazyOnVisible from '@shared/LazyOnVisible'
+
 import { type MarketTrendsData } from './utils'
 
 const MarketTrendsChart = dynamic(() => import('./MarketTrendsChart'), {
@@ -32,8 +34,24 @@ interface Props {
   height?: number
 }
 
+// Rendering is additionally gated on viewport visibility: a mounted
+// `dynamic()` component starts downloading its chunk immediately after
+// hydration, which put recharts back into the load window on city pages.
+// With the gate, the chart bundle only downloads when the user scrolls near.
 const MarketTrendsChartLazy: React.FC<Props> = (props) => {
-  return <MarketTrendsChart {...props} />
+  return (
+    <LazyOnVisible
+      placeholder={
+        <Skeleton
+          variant="rectangular"
+          height={props.height ?? 400}
+          sx={{ borderRadius: 1 }}
+        />
+      }
+    >
+      <MarketTrendsChart {...props} />
+    </LazyOnVisible>
+  )
 }
 
 export default MarketTrendsChartLazy

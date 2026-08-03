@@ -3,7 +3,7 @@ import { type Metadata } from 'next'
 
 import { Box, Button, Typography } from '@mui/material'
 
-import { StaticPageTemplate } from '@templates'
+import StaticPageTemplate from '@/components/templates/StaticPageTemplate'
 import { tenant } from '@/configs/tenant.config'
 import StructuredData from '@shared/StructuredData'
 
@@ -46,10 +46,10 @@ const MembershipGuidePage = () => {
       <Typography variant="body1" sx={{ mb: 4 }}>
         Buying a home in a country club community is really two purchases: the
         home and the membership. Every club structures membership differently,
-        and the details — equity requirements, initiation fees, mandatory
-        dues — often matter more to your total cost of ownership than the
-        price of the house itself. This guide covers what every buyer should
-        understand before falling in love with a property.
+        and the details — equity requirements, initiation fees, mandatory dues —
+        often matter more to your total cost of ownership than the price of the
+        house itself. This guide covers what every buyer should understand
+        before falling in love with a property.
       </Typography>
 
       <Typography
@@ -96,24 +96,24 @@ const MembershipGuidePage = () => {
         How to Choose the Right Club
       </Typography>
       <Typography variant="body1" sx={{ mb: 4 }}>
-        Golf-first or social-first? Family-oriented or adult-focused? Formal
-        or come-as-you-are? The right club is a lifestyle match, not just a
-        real estate decision. Waitlists, guest policies, dining, fitness,
-        racquet sports, and the culture of the membership all differ club to
-        club — across Broward, Palm Beach, Miami-Dade, and the Treasure Coast.
+        Golf-first or social-first? Family-oriented or adult-focused? Formal or
+        come-as-you-are? The right club is a lifestyle match, not just a real
+        estate decision. Waitlists, guest policies, dining, fitness, racquet
+        sports, and the culture of the membership all differ club to club —
+        across Broward, Palm Beach, Miami-Dade, and the Treasure Coast.
       </Typography>
 
       <Typography variant="body1" sx={{ mb: 3 }}>
         We&apos;re expanding this guide with detailed cost breakdowns and
-        club-by-club comparisons. In the meantime, talk to us directly — we
-        live and breathe these communities.
+        club-by-club comparisons. In the meantime, talk to us directly — we live
+        and breathe these communities.
       </Typography>
 
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap' }}>
         <Button variant="contained" href="/contact">
           Ask Us About a Club
         </Button>
-        <Button variant="outlined" href="/search">
+        <Button variant="outlined" href="/search/gallery">
           Search Club Homes
         </Button>
       </Box>

@@ -6,12 +6,25 @@ import dynamic from 'next/dynamic'
 import { Box, Container, Skeleton, Stack } from '@mui/material'
 
 import { DetailsContainer } from '@shared/Containers'
-import {
-  FullscreenGalleryDialog,
-  FullscreenRibbonDialog,
-  GalleryDialog,
-  SlideshowDialog
-} from '@shared/Dialogs'
+import LazyDialog from '@shared/Dialogs/LazyDialog'
+
+// Gallery dialogs are interaction-only: load their chunks on first open via
+// LazyDialog instead of shipping them in the listing page's initial JS.
+const GalleryDialog = dynamic(() => import('@shared/Dialogs/GalleryDialog'), {
+  ssr: false
+})
+const SlideshowDialog = dynamic(
+  () => import('@shared/Dialogs/SlideshowDialog'),
+  { ssr: false }
+)
+const FullscreenRibbonDialog = dynamic(
+  () => import('@shared/Dialogs/FullscreenRibbonDialog'),
+  { ssr: false }
+)
+const FullscreenGalleryDialog = dynamic(
+  () => import('@shared/Dialogs/FullscreenGalleryDialog'),
+  { ssr: false }
+)
 
 import { type HistoryItemType } from 'services/API'
 import { useFeatures } from 'providers/FeaturesProvider'
@@ -156,10 +169,26 @@ const PropertyPageContent = ({
           )}
         </Stack>
 
-        {features.pdpGridGallery && <GalleryDialog />}
-        {features.pdpSlideshow && <SlideshowDialog />}
-        {features.pdpFullscreenGallery && <FullscreenRibbonDialog />}
-        {features.pdpFullscreenGallery && <FullscreenGalleryDialog />}
+        {features.pdpGridGallery && (
+          <LazyDialog name="gallery">
+            <GalleryDialog />
+          </LazyDialog>
+        )}
+        {features.pdpSlideshow && (
+          <LazyDialog name="slideshow">
+            <SlideshowDialog />
+          </LazyDialog>
+        )}
+        {features.pdpFullscreenGallery && (
+          <LazyDialog name="fullscreen-ribbon">
+            <FullscreenRibbonDialog />
+          </LazyDialog>
+        )}
+        {features.pdpFullscreenGallery && (
+          <LazyDialog name="fullscreen-gallery">
+            <FullscreenGalleryDialog />
+          </LazyDialog>
+        )}
       </Container>
       <SimilarPropertyCarousel properties={similarProperties} />
     </Stack>

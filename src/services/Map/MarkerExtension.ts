@@ -6,10 +6,16 @@ import { type Map, Marker } from 'mapbox-gl'
 import gridConfig from '@configs/cards-grids'
 
 import { type ApiCluster as Cluster, type Property } from 'services/API'
-import { createMarkerElement, MAP_CONSTANTS, type Markers } from 'services/Map'
+// Import submodules directly, not the 'services/Map' barrel: the barrel
+// re-exports Map.ts, which instantiates its singleton with this module's
+// default export — going through the barrel creates a circular init that
+// throws "Cannot access 'X' before initialization" at page load.
+import { MAP_CONSTANTS } from 'services/Map/constants'
 import PopupExtensionService, {
   type PopupExtension
 } from 'services/Map/PopupExtension'
+import { type Markers } from 'services/Map/types'
+import { createMarkerElement } from 'services/Map/utils'
 import { formatPrice } from 'utils/formatters'
 import {
   getMapUrl,

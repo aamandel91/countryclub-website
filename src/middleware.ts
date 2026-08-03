@@ -1,9 +1,12 @@
-import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { NextResponse } from 'next/server'
+
 import {
   blockedCountries,
   geoBlockingEnabled
 } from '@/configs/defaults/geo-blocking'
+import routes from '@/configs/defaults/routes'
+import { features } from '@/features'
 
 /**
  * County slug pattern — matches slugs like "broward-county", "palm-beach-county"
@@ -33,6 +36,29 @@ export function middleware(request: NextRequest) {
     )
   ) {
     return NextResponse.next()
+  }
+
+  // --- Bare /search has no page of its own ---
+  // Without this it falls through to the [...slugs] city catch-all and
+  // renders a bogus "0 Homes for Sale in Search, FL" page. 301 to the
+  // gallery layout, keeping any query params (filters, county, keywords).
+  if (url.pathname === '/search') {
+    url.pathname = '/search/gallery'
+    return NextResponse.redirect(url, 301)
+  }
+
+  // --- Estimate landing page as site root ---
+  // When the rootPage feature is 'estimate', serve the estimate route at '/'
+  // via rewrite (URL stays '/'). Doing this here — instead of importing the
+  // estimate page inside app/page.tsx — keeps the estimate page's heavy
+  // client bundle (recharts, date pickers, property templates) off the
+  // homepage for every other tenant.
+  if (
+    url.pathname === '/' &&
+    (features as { rootPage?: string }).rootPage === 'estimate'
+  ) {
+    url.pathname = routes.estimate
+    return NextResponse.rewrite(url)
   }
 
   // --- Geo-Blocking ---
@@ -67,7 +93,7 @@ export function middleware(request: NextRequest) {
 
     if (segments.length === 0) {
       // /florida → redirect to search
-      url.pathname = '/search'
+      url.pathname = '/search/gallery'
       return NextResponse.redirect(url, 301)
     }
 
@@ -78,7 +104,7 @@ export function middleware(request: NextRequest) {
 
       if (remaining.length === 0) {
         // /florida/broward-county → redirect to search with county filter
-        url.pathname = '/search'
+        url.pathname = '/search/gallery'
         return NextResponse.redirect(url, 301)
       }
 

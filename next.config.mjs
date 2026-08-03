@@ -1,5 +1,7 @@
 /** @type {import('next').NextConfig} */
 
+import fs from 'node:fs'
+
 import createMDX from '@next/mdx'
 
 import createNextIntlPlugin from 'next-intl/plugin'
@@ -57,6 +59,31 @@ const nextConfig = {
       }
     ]
   },
+  // Opt-in bundle diagnostics: ANALYZE=1 npm run build writes a webpack
+  // stats file (module reasons) for the client compiler to .next/stats.json.
+  ...(process.env.ANALYZE === '1'
+    ? {
+        webpack: (config, { isServer, dev }) => {
+          if (!isServer && !dev) {
+            config.plugins.push({
+              apply(compiler) {
+                compiler.hooks.done.tap('StatsWriter', (stats) => {
+                  const json = stats.toJson({
+                    all: false,
+                    modules: true,
+                    reasons: true,
+                    chunks: true,
+                    chunkModules: true
+                  })
+                  fs.writeFileSync('.next/stats.json', JSON.stringify(json))
+                })
+              }
+            })
+          }
+          return config
+        }
+      }
+    : {}),
   async redirects() {
     return [
       {

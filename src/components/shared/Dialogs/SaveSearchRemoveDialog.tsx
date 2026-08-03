@@ -14,7 +14,7 @@ import {
 import { useDialog } from 'providers/DialogProvider'
 import { useSaveSearch } from 'providers/SaveSearchProvider'
 
-import { BaseResponsiveDialog } from '.'
+import BaseResponsiveDialog from './BaseResponsiveDialog'
 
 const dialogName = 'delete-saved-search'
 

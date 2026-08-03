@@ -157,13 +157,13 @@ const Footer = () => {
           {/* NAVIGATION */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography sx={COLUMN_HEADING_SX}>Navigation</Typography>
-            <Link href="/search" sx={FOOTER_LINK_SX}>
+            <Link href="/search/gallery" sx={FOOTER_LINK_SX}>
               Search Florida Homes
             </Link>
             <Link href={`/${primaryCitySlug}`} sx={FOOTER_LINK_SX}>
               {primaryCity} Real Estate
             </Link>
-            <Link href="/search?state=FL" sx={FOOTER_LINK_SX}>
+            <Link href="/search/gallery?state=FL" sx={FOOTER_LINK_SX}>
               Florida Counties
             </Link>
             <Link
@@ -183,7 +183,7 @@ const Footer = () => {
           {/* POPULAR SEARCHES */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography sx={COLUMN_HEADING_SX}>Popular Searches</Typography>
-            <Link href="/search?sort=createdOnHigh" sx={FOOTER_LINK_SX}>
+            <Link href="/search/gallery?sort=createdOnHigh" sx={FOOTER_LINK_SX}>
               Newest {primaryCity} Listings
             </Link>
             <Link

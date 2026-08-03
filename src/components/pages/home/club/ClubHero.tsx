@@ -1,26 +1,47 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 
 import SearchIcon from '@mui/icons-material/Search'
-import { Autocomplete, Box, TextField, Typography } from '@mui/material'
+import { Box, InputAdornment, TextField, Typography } from '@mui/material'
 
-import { tenant } from '@/configs/tenant.config'
 import { siteSettings } from '@/configs/defaults/site-settings'
-import { CLUBS, clubSearchHref, type Club } from '@/configs/clubs'
+import { tenant } from '@/configs/tenant.config'
+
+// The autocomplete (MUI Autocomplete + Popper + the club registry) loads as
+// its own chunk after hydration; until then a visually identical TextField
+// stands in, so the hero paints the same while the critical JS stays small.
+const ClubSearchBox = dynamic(() => import('./ClubSearchBox'), {
+  ssr: false,
+  loading: () => (
+    <TextField
+      fullWidth
+      placeholder="Find your club…"
+      InputProps={{
+        startAdornment: (
+          <InputAdornment position="start">
+            <SearchIcon sx={{ color: '#b19a55', ml: 1, mr: 0.5 }} />
+          </InputAdornment>
+        )
+      }}
+      sx={{
+        '& .MuiOutlinedInput-root': {
+          borderRadius: '6px',
+          py: 0.5,
+          '& fieldset': { border: 'none' }
+        }
+      }}
+    />
+  )
+})
 
 // Search-first hero: club-name autocomplete over the local club registry.
 // No API round-trip — the registry is small and shipping it keeps the search
 // instant and restricted to actual clubs.
 const ClubHero = () => {
-  const router = useRouter()
   // Optional hero background image from config; empty falls back to the
   // brand gradient below.
   const heroImageUrl = siteSettings.heroImageUrl
-
-  const handleSelect = (club: Club | null) => {
-    if (club) router.push(clubSearchHref(club))
-  }
 
   const heroBackground = heroImageUrl
     ? 'none'
@@ -102,42 +123,7 @@ const ClubHero = () => {
           zIndex: 2
         }}
       >
-        <Autocomplete<Club>
-          options={CLUBS}
-          groupBy={(club) => `${club.county} County Clubs`}
-          getOptionLabel={(club) => club.name}
-          isOptionEqualToValue={(a, b) => a.slug === b.slug}
-          onChange={(_e, club) => handleSelect(club)}
-          renderOption={(props, club) => (
-            <Box component="li" {...props} key={club.slug}>
-              <Box>
-                <Typography sx={{ fontSize: '15px' }}>{club.name}</Typography>
-                <Typography sx={{ fontSize: '12px', color: '#888' }}>
-                  {club.city}
-                </Typography>
-              </Box>
-            </Box>
-          )}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              placeholder="Find your club…"
-              InputProps={{
-                ...params.InputProps,
-                startAdornment: (
-                  <SearchIcon sx={{ color: '#b19a55', ml: 1, mr: 0.5 }} />
-                )
-              }}
-              sx={{
-                '& .MuiOutlinedInput-root': {
-                  borderRadius: '6px',
-                  py: 0.5,
-                  '& fieldset': { border: 'none' }
-                }
-              }}
-            />
-          )}
-        />
+        <ClubSearchBox />
       </Box>
 
       <Typography sx={{ color: 'rgba(255,255,255,0.7)', mt: 2.5, zIndex: 2 }}>

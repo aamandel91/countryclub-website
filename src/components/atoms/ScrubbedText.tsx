@@ -1,7 +1,6 @@
 'use client'
 
 import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import propsConfig from '@configs/properties'
 
@@ -22,6 +21,12 @@ export const ScrubbedSkeleton = ({ value = '***' }: { value?: string }) => (
   </span>
 )
 
+// Replaces the scrubbed-data marker inside string children with the skeleton
+// element. Implemented with plain React nodes — the previous version used
+// renderToStaticMarkup, which drags the entire react-dom server renderer
+// (~55KB gz) into every client bundle containing a property card. Every call
+// site passes string (or string-array) children; non-string nodes render
+// unchanged.
 const ScrubbedText = React.memo(
   ({
     replace = '***',
@@ -30,27 +35,34 @@ const ScrubbedText = React.memo(
     replace?: string
     children?: React.ReactNode
   }) => {
-    let scrubbedHtml: string
-    // create a static container / placeholder, do not process children if not passed
+    // Static placeholder when no children are passed.
     if (typeof children === 'undefined') {
-      scrubbedHtml = renderToStaticMarkup(
-        ScrubbedSkeleton({
-          value: replace
-        })
-      )
-    } else {
-      const skeletonMarkup = renderToStaticMarkup(
-        ScrubbedSkeleton({ value: replace })
-      )
-      const str = renderToStaticMarkup(children)
-      scrubbedHtml = str.replaceAll(
-        new RegExp(propsConfig.scrubbedDataString, 'gi'),
-        skeletonMarkup
+      return (
+        <span>
+          <ScrubbedSkeleton value={replace} />
+        </span>
       )
     }
 
-    // eslint-disable-next-line react/no-danger
-    return <span dangerouslySetInnerHTML={{ __html: scrubbedHtml }} />
+    const scrubbedRe = new RegExp(propsConfig.scrubbedDataString, 'gi')
+
+    const processed = React.Children.toArray(children).map((child, idx) => {
+      if (typeof child !== 'string' && typeof child !== 'number') return child
+
+      const text = String(child)
+      const parts = text.split(scrubbedRe)
+      if (parts.length === 1) return text
+
+      return parts.map((part, i) => (
+        // eslint-disable-next-line react/no-array-index-key
+        <React.Fragment key={`${idx}-${i}`}>
+          {part}
+          {i < parts.length - 1 && <ScrubbedSkeleton value={replace} />}
+        </React.Fragment>
+      ))
+    })
+
+    return <span>{processed}</span>
   }
 )
 

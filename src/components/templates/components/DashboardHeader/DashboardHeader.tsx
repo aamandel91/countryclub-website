@@ -4,7 +4,10 @@ import React from 'react'
 
 import { Box, Container } from '@mui/material'
 
-import { ProfileDialog } from '@shared/Dialogs'
+// Direct import: the '@shared/Dialogs' barrel re-exports every dialog in the
+// app (property, gallery, filters, ...), dragging the full listing page and
+// mapbox-gl runtime into every page that renders through the templates barrel.
+import ProfileDialog from '@shared/Dialogs/ProfileDialog'
 
 import { DashboardMenu, DashboardProfile } from './components'
 

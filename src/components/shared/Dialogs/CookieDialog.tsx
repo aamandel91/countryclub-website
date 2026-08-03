@@ -15,7 +15,9 @@ import storageConfig from '@configs/storage'
 
 import { useDialog } from 'providers/DialogProvider'
 
-import { BaseResponsiveDialog } from '.'
+// Direct import — going through the './' barrel would pull every dialog
+// (incl. PropertyDialog -> full listing page) into any bundle with this file.
+import BaseResponsiveDialog from './BaseResponsiveDialog'
 
 const dialogName = 'cookie'
 
