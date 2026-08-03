@@ -27,7 +27,7 @@ export const fetchMarketTrends = cache(
   async (
     city: string,
     _state: string,
-    boardId: number = 110,
+    boardId: number = 175,
     monthsBack: number = 12
   ): Promise<{
     chartData: MarketTrendsData[]

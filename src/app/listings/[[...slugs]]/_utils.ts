@@ -162,6 +162,6 @@ export const getCatalogLocation = (
   full = false
 ) => {
   return full
-    ? joinNonEmpty([neighborhood, city, 'Ontario', 'ON'], ', ')
-    : [neighborhood, city, 'Ontario'].filter(Boolean)[0]
+    ? joinNonEmpty([neighborhood, city, 'Florida', 'FL'], ', ')
+    : [neighborhood, city, 'Florida'].filter(Boolean)[0]
 }

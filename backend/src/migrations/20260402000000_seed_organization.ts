@@ -13,7 +13,7 @@ export async function up(knex: Knex): Promise<void> {
       contact_phone = '(954) 555-0123',
       primary_color = '#0F1621',
       secondary_color = '#C4A96E',
-      settings = '{"brandName": "Florida Home Finder", "mls_board_id": 110}'::jsonb
+      settings = '{"brandName": "Florida Home Finder", "mls_board_id": 175}'::jsonb
     WHERE slug = 'default'
   `)
 

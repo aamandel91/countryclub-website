@@ -61,7 +61,7 @@ export const markets: MarketConfig[] = [
     label: 'South Florida',
     counties: ['Miami-Dade', 'Broward', 'Palm Beach', 'Martin', 'St. Lucie'],
     primaryCity: 'Coral Springs',
-    boardIds: [2],
+    boardIds: [175],
     active: true,
     citiesByCounty: {
       'Miami-Dade': [

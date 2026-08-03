@@ -11,10 +11,10 @@ const config = {
   clusterPrecision: 12,
   clusterLimit: 200,
   // boards
-  defaultBoardId: allActiveBoardIds[0] ?? 2,
+  defaultBoardId: allActiveBoardIds[0] ?? 175,
   // VOW boards explanation:
   // https://repliers.com/understanding-mls-data-feeds-idx-vow-and-back-office-whats-the-difference/
-  vowBoardId: allActiveBoardIds[0] ?? 2, // same as defaultBoardId
+  vowBoardId: allActiveBoardIds[0] ?? 175, // same as defaultBoardId
   boardIds: allActiveBoardIds,
 
   similarListingsRadius: 15

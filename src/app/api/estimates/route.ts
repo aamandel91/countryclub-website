@@ -58,7 +58,7 @@ export async function POST(request: Request) {
     }
 
     const payload: Record<string, unknown> = {
-      boardId: 110,
+      boardId: 175,
       address: {
         streetNumber: streetAddress.split(' ')[0] || '',
         streetName:

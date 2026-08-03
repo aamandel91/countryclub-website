@@ -1,7 +1,7 @@
 import APIClientSide from './APIClientSide'
 import type { ApiQueryResponse, Property } from './types'
 
-const DEFAULT_BOARD_ID = 110
+const DEFAULT_BOARD_ID = 175
 
 export interface CSRSearchParams {
   boardId?: number
@@ -104,15 +104,13 @@ class APISearchCSR extends APIClientSide {
 
   async getAddressHistory(
     streetNumber: string,
-    streetName: string,
-    city: string,
+    zip: string,
     boardId: number = DEFAULT_BOARD_ID
   ): Promise<ApiQueryResponse | null> {
     return this.fetch('/listings', {
       boardId,
       'address.streetNumber': streetNumber,
-      'address.streetName': streetName,
-      'address.city': city,
+      zip,
       status: 'A,U',
       sortBy: 'updatedOnDesc',
       resultsPerPage: 50

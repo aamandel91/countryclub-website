@@ -1,6 +1,6 @@
 import APIClientSide from './APIClientSide'
 
-const DEFAULT_BOARD_ID = 110
+const DEFAULT_BOARD_ID = 175
 
 export interface AggregateItem {
   name: string
