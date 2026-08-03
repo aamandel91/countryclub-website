@@ -111,7 +111,8 @@ class APISearchCSR extends APIClientSide {
       boardId,
       'address.streetNumber': streetNumber,
       zip,
-      status: 'A,U',
+      // The CSR API rejects comma-joined status values — send repeated params
+      status: ['A', 'U'],
       sortBy: 'updatedOnDesc',
       resultsPerPage: 50
     })
