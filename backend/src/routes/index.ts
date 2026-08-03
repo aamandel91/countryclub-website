@@ -23,6 +23,7 @@ import searchWithSchoolsRouter from './searchWithSchools.js'
 import seoMetaTemplatesRouter from './seoMetaTemplates.js'
 import relatedBlogPostsRouter from './relatedBlogPosts.js'
 import settingsRouter from './settings.js'
+import healthRouter from './health.js'
 const router = new Router({
   prefix: '/api'
 })
@@ -59,4 +60,5 @@ router.use(
   relatedBlogPostsRouter.allowedMethods()
 )
 router.use(settingsRouter.routes(), settingsRouter.allowedMethods())
+router.use(healthRouter.routes(), healthRouter.allowedMethods())
 export default router
