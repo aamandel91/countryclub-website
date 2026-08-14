@@ -7,15 +7,40 @@ import searchConfig from '@configs/search'
 
 import type { Property } from 'services/API'
 import APISearchCSR from 'services/API/APISearchCSR'
-import { getListingFields } from 'services/Search'
 
-// The shared card field list plus the extras these pages rank/badge on —
-// the CSR API strictly honors `fields`, so anything omitted comes back
-// undefined.
-const fieldsWith = (...extra: string[]) => {
-  const base = getListingFields()
-  return { ...base, fields: [base.fields, ...extra].join(',') }
-}
+// Card-sufficient fields only. The full search field list drags the
+// comparables/history/estimate arrays along, pushing 48-listing responses
+// past Next's 2MB data-cache limit ("Failed to set Next.js data cache" on
+// deploy) — so every revalidation refetched uncached. The CSR API strictly
+// honors `fields`; extras cover what a given page ranks/badges on.
+export const CARD_FIELDS = [
+  'mlsNumber',
+  'permissions', // required by restricted()/blur logic — dropping it blurs every card
+  'status',
+  'class',
+  'listPrice',
+  'listDate',
+  'lastStatus',
+  'soldPrice',
+  'soldDate',
+  'address',
+  'map',
+  'images[1]',
+  'details.numBathrooms',
+  'details.numBedrooms',
+  'details.propertyType',
+  'details.sqft',
+  'details.style',
+  'lot',
+  'updatedOn',
+  'daysOnMarket',
+  'boardId'
+].join(',')
+
+const fieldsWith = (...extra: string[]) => ({
+  listings: true,
+  fields: [CARD_FIELDS, ...extra].join(',')
+})
 
 export interface ReducedListing {
   property: Property

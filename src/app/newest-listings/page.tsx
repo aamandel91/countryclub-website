@@ -17,7 +17,7 @@ import { PropertyCard } from '@shared/Property'
 
 import type { Property } from 'services/API'
 import APISearchCSR from 'services/API/APISearchCSR'
-import { getListingFields } from 'services/Search'
+import { CARD_FIELDS } from 'services/freshness'
 
 const PER_PAGE = 48
 
@@ -63,7 +63,10 @@ export default async function NewestListingsPage(props: NewestListingsProps) {
       resultsPerPage: PER_PAGE,
       pageNum: page,
       hasImages: true,
-      ...getListingFields()
+      // Slim card fields — the full search field list pushes 48-listing
+      // responses past Next's 2MB data-cache limit.
+      listings: true,
+      fields: CARD_FIELDS
     } as any)
     listings = (result?.listings as Property[]) || []
     numPages = Number(result?.numPages) || 1
