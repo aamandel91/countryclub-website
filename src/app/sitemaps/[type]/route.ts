@@ -25,8 +25,10 @@ import { scoreAreaPage } from 'utils/areaPageScoring'
 
 const BASE_URL = tenant.brand.siteUrl
 
-// Self-imposed per-file cap (spec limit is 50k); also read by sitemap.xml.
-export const SITEMAP_CHUNK_SIZE = 10_000
+// Self-imposed per-file cap (spec limit is 50k). Keep in sync with
+// CHUNK_SIZE in sitemap.xml/route.ts. (Not exported — Next.js route files
+// may only export route handlers and config fields.)
+const SITEMAP_CHUNK_SIZE = 10_000
 
 // Hard stop for pagination loops — 200 pages x 500 = 100k listings per type.
 const MAX_API_PAGES = 200
