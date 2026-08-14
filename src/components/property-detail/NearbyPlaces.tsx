@@ -27,15 +27,23 @@ interface NearbyPlacesProps {
   lat: number
   lng: number
   address: string
+  // Server-fetched places (roadmap T3): when provided, place names render in
+  // the initial server HTML and the client fetch is skipped.
+  initialData?: PlacesResponse | null
 }
 
-const NearbyPlaces: React.FC<NearbyPlacesProps> = ({ lat, lng, address }) => {
-  const [data, setData] = useState<PlacesResponse | null>(null)
-  const [loading, setLoading] = useState(true)
+const NearbyPlaces: React.FC<NearbyPlacesProps> = ({
+  lat,
+  lng,
+  address,
+  initialData
+}) => {
+  const [data, setData] = useState<PlacesResponse | null>(initialData ?? null)
+  const [loading, setLoading] = useState(!initialData)
   const [activeTab, setActiveTab] = useState(0)
 
   useEffect(() => {
-    if (!lat || !lng) {
+    if (initialData || !lat || !lng) {
       setLoading(false)
       return
     }

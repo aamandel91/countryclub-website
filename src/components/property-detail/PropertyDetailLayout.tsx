@@ -16,14 +16,12 @@ import PropertyHistoryCard from '@pages/listing/components/PropertyHistoryCard'
 
 import { APIContact, type HistoryItemType, type Property } from 'services/API'
 import { useFavorites } from 'providers/FavoritesProvider'
-import { useFeatures } from 'providers/FeaturesProvider'
 import useSnackbar from 'hooks/useSnackbar'
 import { extractErrorMessage } from 'utils/errors'
 import { getCDNPath } from 'utils/urls'
 
 import CommunityLink from './CommunityLink'
 import ExploreMore from './ExploreMore'
-import HiddenPropertyDescription from './HiddenPropertyDescription'
 import HomeWorthCheckCTA from './HomeWorthCheckCTA'
 import MobileContactBar from './MobileContactBar'
 import PreferredLender from './PreferredLender'
@@ -54,7 +52,6 @@ const PropertyDetailLayout: React.FC<PropertyDetailLayoutProps> = ({
 }) => {
   const { toggle: toggleFavorite, find: findFavorite } = useFavorites()
   const { addProperty: addToRecentlyViewed } = useRecentlyViewed()
-  const features = useFeatures()
   const { showSnackbar } = useSnackbar()
   const [snackbarOpen, setSnackbarOpen] = useState(false)
 
@@ -209,12 +206,6 @@ const PropertyDetailLayout: React.FC<PropertyDetailLayoutProps> = ({
 
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh' }}>
-      {/* Hidden Property Description for SEO */}
-      <HiddenPropertyDescription
-        description={property.details?.description || ''}
-        enabled={features.hiddenPropertyDescription}
-      />
-
       {/* Full-width Photo Gallery */}
       <PropertyPhotoGallery photos={photos} propertyAddress={propertyAddress} />
 

@@ -5,10 +5,14 @@ import dynamic from 'next/dynamic'
 
 import { Box } from '@mui/material'
 
-import PropertyDetailLayout from '@/components/property-detail/PropertyDetailLayout'
+import CurbPropertyDetailLayout from '@/components/property-detail/curb/CurbPropertyDetailLayout'
 import { usePropertyViewTracking } from '@/hooks/useTrafficSource'
 
-import { type HistoryItemType, type Property } from 'services/API'
+import {
+  type HistoryItemType,
+  type PlacesResponse,
+  type Property
+} from 'services/API'
 import { useFeatures } from 'providers/FeaturesProvider'
 import PropertyDetailsProvider from 'providers/PropertyDetailsProvider'
 import PropertyProvider from 'providers/PropertyProvider'
@@ -30,13 +34,15 @@ interface PropertyPageTemplateProps {
   similarProperties?: Property[]
   marketStats?: any
   transactionHistory?: HistoryItemType[]
+  nearbyPlaces?: PlacesResponse | null
 }
 
 const PropertyPageTemplate = ({
   property,
   similarProperties,
   marketStats,
-  transactionHistory
+  transactionHistory,
+  nearbyPlaces
 }: PropertyPageTemplateProps) => {
   const features = useFeatures()
   const noHeader = !features.pdpHeader
@@ -71,11 +77,12 @@ const PropertyPageTemplate = ({
     <PageTemplate noHeader={noHeader}>
       <PropertyProvider property={property}>
         <PropertyDetailsProvider property={property}>
-          <PropertyDetailLayout
+          <CurbPropertyDetailLayout
             property={property}
             similarProperties={similarProperties}
             marketStats={marketStats}
             transactionHistory={transactionHistory}
+            nearbyPlaces={nearbyPlaces}
           />
         </PropertyDetailsProvider>
       </PropertyProvider>
