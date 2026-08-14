@@ -345,6 +345,10 @@ function generateStatic(): SitemapEntry[] {
     ['/search/gallery', 'daily', 0.9],
     ['/search/advanced', 'daily', 0.8],
     ['/ai-search', 'weekly', 0.8],
+    ['/recently-reduced', 'daily', 0.7],
+    ['/open-houses', 'daily', 0.7],
+    ['/browse', 'weekly', 0.6],
+    ['/newest-listings', 'daily', 0.8],
     ['/privacy', 'yearly', 0.5],
     ['/terms', 'yearly', 0.5]
   ]

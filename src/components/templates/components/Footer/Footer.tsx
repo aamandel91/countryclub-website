@@ -163,8 +163,11 @@ const Footer = () => {
             <Link href={`/${primaryCitySlug}`} sx={FOOTER_LINK_SX}>
               {primaryCity} Real Estate
             </Link>
-            <Link href="/search/gallery?state=FL" sx={FOOTER_LINK_SX}>
-              Florida Counties
+            <Link href="/browse" sx={FOOTER_LINK_SX}>
+              Browse All Areas
+            </Link>
+            <Link href="/newest-listings" sx={FOOTER_LINK_SX}>
+              Newest Listings
             </Link>
             <Link
               href={`/${primaryCitySlug}/single-family-homes`}
@@ -183,8 +186,20 @@ const Footer = () => {
           {/* POPULAR SEARCHES */}
           <Grid size={{ xs: 12, sm: 6, md: 3 }}>
             <Typography sx={COLUMN_HEADING_SX}>Popular Searches</Typography>
-            <Link href="/search/gallery?sort=createdOnHigh" sx={FOOTER_LINK_SX}>
-              Newest {primaryCity} Listings
+            {/* ?sort= URLs are robots-blocked (T12); use the crawlable
+                paginated route instead — the deep link satisfies T11's
+                "one deep pagination link" requirement. */}
+            <Link href="/newest-listings" sx={FOOTER_LINK_SX}>
+              Newest Listings
+            </Link>
+            <Link href="/newest-listings?page=2" sx={FOOTER_LINK_SX}>
+              More New Listings
+            </Link>
+            <Link href="/recently-reduced" sx={FOOTER_LINK_SX}>
+              Recently Reduced Homes
+            </Link>
+            <Link href="/open-houses" sx={FOOTER_LINK_SX}>
+              Open Houses This Week
             </Link>
             <Link
               href={`/${primaryCitySlug}/single-family-homes`}

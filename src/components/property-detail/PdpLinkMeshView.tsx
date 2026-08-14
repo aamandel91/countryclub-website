@@ -83,6 +83,31 @@ const PdpLinkMeshView: React.FC<PdpLinkMeshViewProps> = ({
         <LinkBlock title={`Popular Searches in ${city}`} links={searches} />
         <LinkBlock title={`Communities in ${city}`} links={communities} />
       </Box>
+      <Box
+        sx={{
+          mt: 3,
+          pt: 2,
+          borderTop: '1px solid #E8E8E8',
+          display: 'flex',
+          gap: 3,
+          flexWrap: 'wrap'
+        }}
+      >
+        {[
+          { label: 'Recently Reduced Homes', href: '/recently-reduced' },
+          { label: 'Open Houses This Week', href: '/open-houses' }
+        ].map((link) => (
+          <Link
+            key={link.href}
+            component={NextLink}
+            href={link.href}
+            underline="hover"
+            sx={{ fontSize: 13.5, color: '#444', fontWeight: 600 }}
+          >
+            {link.label}
+          </Link>
+        ))}
+      </Box>
     </Container>
   </Box>
 )
