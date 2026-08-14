@@ -8,6 +8,8 @@
 import { tenant } from '@/configs/tenant.config'
 
 export async function GET() {
+  // Roadmap T12: block parameterized crawl paths (filtered search URLs)
+  // while carving out ?page= pagination; throttle SEO-tool bots.
   const body = `User-agent: *
 Allow: /
 Disallow: /admin/
@@ -19,10 +21,18 @@ Disallow: /account
 Disallow: /recently-viewed
 Disallow: /compare
 Disallow: /unsubscribe
+Disallow: /*?*
+Allow: /*?page=*
 Crawl-delay: 1
 
-# Allow search with parameters (pagination, filters)
-Allow: /search/*
+User-agent: AhrefsBot
+Crawl-delay: 85
+
+User-agent: AhrefsSiteAudit
+Crawl-delay: 85
+
+User-agent: SemrushBot
+Crawl-delay: 85
 
 Sitemap: ${tenant.brand.siteUrl}/sitemap.xml
 `

@@ -1,8 +1,18 @@
 /**
  * Dynamic sitemap generator — /sitemaps/[type]
  *
- * Supported types: active, sold, pages, blog, static
- * Each generates an XML sitemap with the appropriate entries.
+ * Supported types:
+ *   active, sold            — listing sitemaps, paginated over the full feed
+ *   pages-cities            — city hub pages
+ *   pages-subtypes          — global + per-city property-type pages
+ *   pages-cms               — CMS content pages
+ *   pages                   — legacy alias: merged pages-* (kept so previously
+ *                             submitted GSC URLs keep resolving)
+ *   blog, static
+ *
+ * Oversized sitemaps are split into numbered files (active-1, active-2, ...)
+ * listed by the /sitemap.xml index. A bare type serves everything when it
+ * fits in one file, otherwise chunk 1. (Roadmap T1 + T10.)
  */
 
 import { NextResponse } from 'next/server'
@@ -15,7 +25,21 @@ import { scoreAreaPage } from 'utils/areaPageScoring'
 
 const BASE_URL = tenant.brand.siteUrl
 
-type SitemapType = 'active' | 'sold' | 'pages' | 'blog' | 'static'
+// Self-imposed per-file cap (spec limit is 50k); also read by sitemap.xml.
+export const SITEMAP_CHUNK_SIZE = 10_000
+
+// Hard stop for pagination loops — 200 pages x 500 = 100k listings per type.
+const MAX_API_PAGES = 200
+
+type SitemapBaseType =
+  | 'active'
+  | 'sold'
+  | 'pages'
+  | 'pages-cities'
+  | 'pages-subtypes'
+  | 'pages-cms'
+  | 'blog'
+  | 'static'
 
 interface SitemapEntry {
   url: string
@@ -31,30 +55,49 @@ async function generateActive(): Promise<SitemapEntry[]> {
     const { APISearch } = await import('services/API')
     const { generateStaticPropertyUrl } = await import('utils/propertyUrls')
 
-    const response = await APISearch.fetch(
-      {
-        get: {
-          status: 'A',
-          resultsPerPage: 500,
-          sortBy: 'createdOnDesc',
-          listings: true,
-          fields: 'mlsNumber,address,updatedOn'
+    const entries: SitemapEntry[] = []
+    const seen = new Set<string>()
+
+    for (let pageNum = 1; pageNum <= MAX_API_PAGES; pageNum++) {
+      const response = await APISearch.fetch(
+        {
+          get: {
+            status: 'A',
+            resultsPerPage: 500,
+            pageNum,
+            sortBy: 'createdOnDesc',
+            listings: true,
+            fields: 'mlsNumber,address,updatedOn'
+          },
+          post: {}
         },
-        post: {}
-      },
-      undefined
-    )
+        undefined
+      )
 
-    if (!response?.listings) return []
+      const listings = response?.listings
+      if (!listings || listings.length === 0) break
 
-    return response.listings.map((listing: any) => ({
-      url: `${BASE_URL}${generateStaticPropertyUrl(listing.address || {})}`,
-      lastmod: listing.updatedOn
-        ? new Date(listing.updatedOn).toISOString()
-        : new Date().toISOString(),
-      changefreq: 'daily',
-      priority: 0.8
-    }))
+      for (const listing of listings as any[]) {
+        const url = `${BASE_URL}${generateStaticPropertyUrl(listing.address || {})}`
+        if (seen.has(url)) continue
+        seen.add(url)
+        entries.push({
+          url,
+          // Real timestamp or nothing — never stamp new Date() over a
+          // missing lastmod (roadmap T1).
+          lastmod: listing.updatedOn
+            ? new Date(listing.updatedOn).toISOString()
+            : undefined,
+          changefreq: 'daily',
+          priority: 0.8
+        })
+      }
+
+      const numPages = Number(response?.numPages) || 1
+      if (pageNum >= numPages) break
+    }
+
+    return entries
   } catch {
     return []
   }
@@ -73,56 +116,68 @@ async function generateSold(): Promise<SitemapEntry[]> {
           url: `${BASE_URL}/homes/${entry.slug}`,
           lastmod: entry.lastUpdated
             ? new Date(entry.lastUpdated).toISOString()
-            : new Date().toISOString(),
+            : undefined,
           changefreq: entry.score >= 3 ? 'monthly' : 'yearly',
           priority: entry.score >= 3 ? 0.6 : 0.3
         }))
     }
 
-    // Fallback: fetch from API and score
+    // Fallback: fetch from API (paginated) and score
     const APISearchCSR = (await import('services/API/APISearchCSR')).default
     const { generateStaticPropertyUrl } = await import('utils/propertyUrls')
     const { scorePropertyPage } = await import('utils/propertyPageScoring')
 
-    const result = await APISearchCSR.searchListings({
-      status: 'U',
-      lastStatus: 'Sld',
-      resultsPerPage: 500,
-      sortBy: 'updatedOnDesc',
-      fields:
-        'mlsNumber,status,lastStatus,soldDate,soldPrice,images[1],updatedOn,address,details.description,history,estimate.value'
-    })
-
-    if (!result?.listings) return []
-
     const entries: SitemapEntry[] = []
-    for (const listing of result.listings) {
-      const pageScore = scorePropertyPage({
-        status: listing.status,
-        lastStatus: listing.lastStatus,
-        soldDate: listing.soldDate ?? undefined,
-        soldPrice: listing.soldPrice,
-        images: listing.images,
-        history: listing.history,
-        estimate: listing.estimate,
-        details: listing.details
-          ? { description: listing.details.description }
-          : null,
-        address: listing.address
-          ? { city: listing.address.city, area: listing.address.area }
-          : null
+    const seen = new Set<string>()
+
+    for (let pageNum = 1; pageNum <= MAX_API_PAGES; pageNum++) {
+      const result = await APISearchCSR.searchListings({
+        status: 'U',
+        lastStatus: 'Sld',
+        resultsPerPage: 500,
+        pageNum,
+        sortBy: 'updatedOnDesc',
+        fields:
+          'mlsNumber,status,lastStatus,soldDate,soldPrice,images[1],updatedOn,address,details.description,history,estimate.value'
       })
 
-      if (pageScore.score >= 1) {
-        entries.push({
-          url: `${BASE_URL}${generateStaticPropertyUrl(listing.address || {})}`,
-          lastmod: listing.updatedOn
-            ? new Date(listing.updatedOn).toISOString()
-            : new Date().toISOString(),
-          changefreq: pageScore.score >= 3 ? 'monthly' : 'yearly',
-          priority: pageScore.score >= 3 ? 0.6 : 0.3
+      const listings = result?.listings
+      if (!listings || listings.length === 0) break
+
+      for (const listing of listings) {
+        const pageScore = scorePropertyPage({
+          status: listing.status,
+          lastStatus: listing.lastStatus,
+          soldDate: listing.soldDate ?? undefined,
+          soldPrice: listing.soldPrice,
+          images: listing.images,
+          history: listing.history,
+          estimate: listing.estimate,
+          details: listing.details
+            ? { description: listing.details.description }
+            : null,
+          address: listing.address
+            ? { city: listing.address.city, area: listing.address.area }
+            : null
         })
+
+        if (pageScore.score >= 1) {
+          const url = `${BASE_URL}${generateStaticPropertyUrl(listing.address || {})}`
+          if (seen.has(url)) continue
+          seen.add(url)
+          entries.push({
+            url,
+            lastmod: listing.updatedOn
+              ? new Date(listing.updatedOn).toISOString()
+              : undefined,
+            changefreq: pageScore.score >= 3 ? 'monthly' : 'yearly',
+            priority: pageScore.score >= 3 ? 0.6 : 0.3
+          })
+        }
       }
+
+      const numPages = Number(result?.numPages) || 1
+      if (pageNum >= numPages) break
     }
 
     return entries
@@ -131,15 +186,39 @@ async function generateSold(): Promise<SitemapEntry[]> {
   }
 }
 
-async function generatePages(): Promise<SitemapEntry[]> {
+async function generatePagesCities(): Promise<SitemapEntry[]> {
+  const entries: SitemapEntry[] = []
+  try {
+    for (const county of targetCounties) {
+      const cities = await fetchCountyCities(county)
+      for (const city of cities) {
+        const citySlug = city.name.toLowerCase().replace(/\s+/g, '-')
+        const cityScore = scoreAreaPage({
+          pageType: 'city',
+          listingCount: city.activeCount ?? 0
+        })
+        if (cityScore.score >= 1) {
+          entries.push({
+            url: `${BASE_URL}/${citySlug}`,
+            changefreq: cityScore.score >= 3 ? 'weekly' : 'monthly',
+            priority: cityScore.score >= 3 ? 0.7 : 0.3
+          })
+        }
+      }
+    }
+  } catch {
+    /* API not available */
+  }
+  return entries
+}
+
+async function generatePagesSubtypes(): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = []
 
   // Global property-type aggregate pages: /condos, /single-family-homes, etc.
-  const now = new Date().toISOString()
   for (const st of subTypes) {
     entries.push({
       url: `${BASE_URL}/${st.slug}`,
-      lastmod: now,
       changefreq: 'monthly',
       priority: 0.7
     })
@@ -150,23 +229,6 @@ async function generatePages(): Promise<SitemapEntry[]> {
       const cities = await fetchCountyCities(county)
       for (const city of cities) {
         const citySlug = city.name.toLowerCase().replace(/\s+/g, '-')
-
-        // Score city page
-        const cityCount = city.activeCount ?? 0
-        const cityScore = scoreAreaPage({
-          pageType: 'city',
-          listingCount: cityCount
-        })
-        if (cityScore.score >= 1) {
-          entries.push({
-            url: `${BASE_URL}/${citySlug}`,
-            lastmod: new Date().toISOString(),
-            changefreq: cityScore.score >= 3 ? 'weekly' : 'monthly',
-            priority: cityScore.score >= 3 ? 0.7 : 0.3
-          })
-        }
-
-        // Score each sub-type page
         for (const st of subTypes) {
           const stCount = await fetchSubTypeCount(city.name, st)
           const stScore = scoreAreaPage({
@@ -177,7 +239,6 @@ async function generatePages(): Promise<SitemapEntry[]> {
           if (stScore.score >= 1) {
             entries.push({
               url: `${BASE_URL}/${citySlug}/${st.slug}`,
-              lastmod: new Date().toISOString(),
               changefreq: stScore.score >= 3 ? 'weekly' : 'monthly',
               priority: stScore.score >= 3 ? 0.7 : 0.3
             })
@@ -189,11 +250,10 @@ async function generatePages(): Promise<SitemapEntry[]> {
     /* API not available */
   }
 
-  const cmsEntries = await fetchCmsSitemapPages()
-  return mergePreferringCms(entries, cmsEntries)
+  return entries
 }
 
-async function fetchCmsSitemapPages(): Promise<SitemapEntry[]> {
+async function generatePagesCms(): Promise<SitemapEntry[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL
   if (!apiUrl) return []
 
@@ -218,10 +278,10 @@ async function fetchCmsSitemapPages(): Promise<SitemapEntry[]> {
 
     return data.pages.map((p) => {
       const slug = p.slug.startsWith('/') ? p.slug.slice(1) : p.slug
-      const ts = p.updated_at || p.published_at || new Date().toISOString()
+      const ts = p.updated_at || p.published_at
       return {
         url: `${BASE_URL}/${slug}`,
-        lastmod: new Date(ts).toISOString(),
+        lastmod: ts ? new Date(ts).toISOString() : undefined,
         changefreq: 'monthly',
         priority: 0.7
       }
@@ -232,13 +292,15 @@ async function fetchCmsSitemapPages(): Promise<SitemapEntry[]> {
   }
 }
 
-function mergePreferringCms(
-  existing: SitemapEntry[],
-  cms: SitemapEntry[]
-): SitemapEntry[] {
+// Legacy merged view of all pages-* sitemaps; CMS wins on URL conflicts.
+async function generatePages(): Promise<SitemapEntry[]> {
+  const [cities, subtypes, cms] = await Promise.all([
+    generatePagesCities(),
+    generatePagesSubtypes(),
+    generatePagesCms()
+  ])
   const byUrl = new Map<string, SitemapEntry>()
-  for (const e of existing) byUrl.set(e.url, e)
-  for (const e of cms) byUrl.set(e.url, e) // CMS overrides on conflict
+  for (const e of [...cities, ...subtypes, ...cms]) byUrl.set(e.url, e)
   return Array.from(byUrl.values())
 }
 
@@ -270,89 +332,60 @@ async function generateBlog(): Promise<SitemapEntry[]> {
 }
 
 function generateStatic(): SitemapEntry[] {
-  const now = new Date().toISOString()
-  return [
-    { url: BASE_URL, lastmod: now, changefreq: 'weekly', priority: 1.0 },
-    {
-      url: `${BASE_URL}/about`,
-      lastmod: now,
-      changefreq: 'monthly',
-      priority: 0.8
-    },
-    {
-      url: `${BASE_URL}/blog`,
-      lastmod: now,
-      changefreq: 'daily',
-      priority: 0.8
-    },
-    {
-      url: `${BASE_URL}/contact`,
-      lastmod: now,
-      changefreq: 'monthly',
-      priority: 0.7
-    },
-    {
-      url: `${BASE_URL}/listings`,
-      lastmod: now,
-      changefreq: 'daily',
-      priority: 0.9
-    },
-    {
-      url: `${BASE_URL}/agents`,
-      lastmod: now,
-      changefreq: 'weekly',
-      priority: 0.8
-    },
-    {
-      url: `${BASE_URL}/home-value`,
-      lastmod: now,
-      changefreq: 'monthly',
-      priority: 0.7
-    },
-    {
-      url: `${BASE_URL}/search/gallery`,
-      lastmod: now,
-      changefreq: 'daily',
-      priority: 0.9
-    },
-    {
-      url: `${BASE_URL}/search/advanced`,
-      lastmod: now,
-      changefreq: 'daily',
-      priority: 0.8
-    },
-    {
-      url: `${BASE_URL}/ai-search`,
-      lastmod: now,
-      changefreq: 'weekly',
-      priority: 0.8
-    },
-    {
-      url: `${BASE_URL}/privacy`,
-      lastmod: now,
-      changefreq: 'yearly',
-      priority: 0.5
-    },
-    {
-      url: `${BASE_URL}/terms`,
-      lastmod: now,
-      changefreq: 'yearly',
-      priority: 0.5
-    }
+  const staticPages: Array<[string, string, number]> = [
+    ['', 'weekly', 1.0],
+    ['/about', 'monthly', 0.8],
+    ['/blog', 'daily', 0.8],
+    ['/contact', 'monthly', 0.7],
+    ['/listings', 'daily', 0.9],
+    ['/agents', 'weekly', 0.8],
+    ['/home-value', 'monthly', 0.7],
+    ['/search/gallery', 'daily', 0.9],
+    ['/search/advanced', 'daily', 0.8],
+    ['/ai-search', 'weekly', 0.8],
+    ['/privacy', 'yearly', 0.5],
+    ['/terms', 'yearly', 0.5]
   ]
+  return staticPages.map(([path, changefreq, priority]) => ({
+    url: `${BASE_URL}${path}`,
+    changefreq,
+    priority
+  }))
 }
 
 // ─── Route handler ────────────────────────────────────────────────
 
 const generators: Record<
-  SitemapType,
+  SitemapBaseType,
   () => Promise<SitemapEntry[]> | SitemapEntry[]
 > = {
   active: generateActive,
   sold: generateSold,
   pages: generatePages,
+  'pages-cities': generatePagesCities,
+  'pages-subtypes': generatePagesSubtypes,
+  'pages-cms': generatePagesCms,
   blog: generateBlog,
   static: generateStatic
+}
+
+// "active-2" -> { base: "active", chunk: 2 }; "active" -> { base, chunk: null }
+function parseTypeParam(
+  type: string
+): { base: SitemapBaseType; chunk: number | null } | null {
+  const match = type.match(/^([a-z-]+?)(?:-(\d+))?$/)
+  if (!match) return null
+  const [, maybeBase, chunkStr] = match
+  // Chunk suffix must not swallow named types like "pages-cities".
+  if (chunkStr === undefined) {
+    return maybeBase in generators
+      ? { base: maybeBase as SitemapBaseType, chunk: null }
+      : null
+  }
+  if (maybeBase in generators) {
+    return { base: maybeBase as SitemapBaseType, chunk: parseInt(chunkStr, 10) }
+  }
+  return null
 }
 
 export async function GET(
@@ -361,12 +394,25 @@ export async function GET(
 ) {
   const { type } = await params
 
-  const generator = generators[type as SitemapType]
-  if (!generator) {
+  const parsed = parseTypeParam(type)
+  if (!parsed) {
     return NextResponse.json({ error: 'Invalid sitemap type' }, { status: 404 })
   }
 
-  const entries = await generator()
+  const allEntries = await generators[parsed.base]()
+
+  let entries = allEntries
+  if (parsed.chunk !== null) {
+    const start = (parsed.chunk - 1) * SITEMAP_CHUNK_SIZE
+    entries = allEntries.slice(start, start + SITEMAP_CHUNK_SIZE)
+    if (entries.length === 0 && parsed.chunk > 1) {
+      return NextResponse.json({ error: 'Chunk out of range' }, { status: 404 })
+    }
+  } else if (allEntries.length > SITEMAP_CHUNK_SIZE) {
+    // Bare type on an oversized set: serve chunk 1; the index lists the
+    // numbered files.
+    entries = allEntries.slice(0, SITEMAP_CHUNK_SIZE)
+  }
 
   const urlEntries = entries.map(
     (e) =>
