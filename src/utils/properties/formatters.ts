@@ -1,6 +1,7 @@
 import dayjs from 'dayjs'
 
 import propsConfig from '@configs/properties'
+import { tenant } from '@/configs/tenant.config'
 
 import { type Property, type PropertyAddress } from 'services/API'
 
@@ -55,6 +56,41 @@ export const formatFullAddress = (
   ).replace(/\s+/g, ' ')
 }
 
+// Roadmap T7 meta-description formula for active listings: address + photo
+// count + key facts + list date + price. Returns null when the listing lacks
+// the data (caller falls back to the MLS description).
+export const formatListingMetaDescription = (
+  property: Property
+): string | null => {
+  if (!['a', 'active'].includes((property.status || '').toLowerCase())) {
+    return null
+  }
+  const address = formatFullAddress(property.address || {}, true)
+  const price = property.listPrice ? parseFloat(property.listPrice) : 0
+  if (!address || !price) return null
+
+  const facts = [
+    property.details?.numBedrooms && `${property.details.numBedrooms} bed`,
+    property.details?.numBathrooms && `${property.details.numBathrooms} bath`,
+    property.details?.sqft &&
+      `${Number(property.details.sqft).toLocaleString('en-US')} sqft`
+  ]
+    .filter(Boolean)
+    .join(', ')
+  if (!facts) return null
+
+  const photoCount = property.images?.length || 0
+  const listDate = property.listDate
+    ? new Date(property.listDate).toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      })
+    : null
+
+  return `${address} - ${tenant.brand.siteName} has ${photoCount} photos of this ${facts} home${listDate ? ` listed on ${listDate}` : ''} for $${Math.round(price).toLocaleString('en-US')}.`
+}
+
 export const formatMetadata = (property: Property, host?: string | null) => {
   const {
     details: { description },
@@ -62,13 +98,15 @@ export const formatMetadata = (property: Property, host?: string | null) => {
   } = property
 
   const metaTitle = getSeoTitle(property)
-  const metaDescription = scrubbed(description)
-    ? propsConfig.scrubbedDescriptionLabel
-    : description
+  const metaDescription =
+    formatListingMetaDescription(property) ||
+    (scrubbed(description) ? propsConfig.scrubbedDescriptionLabel : description)
   const ogImage = images?.[0] ? getCDNPath(images[0], 'large') : undefined
 
   return {
-    title: metaTitle,
+    // getSeoTitle already ends with the brand name; absolute keeps the root
+    // layout's "%s | {brand}" template from appending it a second time.
+    title: { absolute: metaTitle },
     description: metaDescription,
     openGraph: {
       title: metaTitle,

@@ -7,6 +7,7 @@ import Property404Template from '@/components/templates/Property404Template'
 import PropertyPageTemplate from '@/components/templates/PropertyPageTemplate'
 import StructuredData from '@shared/StructuredData'
 
+import { APIPlaces } from 'services/API'
 import { formatMetadata } from 'utils/properties'
 import {
   generatePropertyBreadcrumbJsonLd,
@@ -71,8 +72,8 @@ const PropertyDetailPage = async (props: PropertyDetailPageProps) => {
     const host = getProtocolHost(await headers())
     const propertyUrl = `${host}${generatePropertyUrl(property.address || {}, property.mlsNumber)}`
 
-    // Fetch similar properties and market stats in parallel
-    const [similarProperties, marketStats] = await Promise.all([
+    // Fetch similar properties, market stats, and nearby places in parallel
+    const [similarProperties, marketStats, nearbyPlaces] = await Promise.all([
       fetchSimilarProperties(property, 6),
       property.address?.city && property.address?.state
         ? fetchMarketStats(
@@ -80,6 +81,13 @@ const PropertyDetailPage = async (props: PropertyDetailPageProps) => {
             property.address.state,
             boardId
           )
+        : Promise.resolve(null),
+      // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
+      property.map?.latitude && property.map?.longitude
+        ? APIPlaces.getPlaces(
+            property.map.latitude,
+            property.map.longitude
+          ).catch(() => null)
         : Promise.resolve(null)
     ])
 
@@ -95,6 +103,7 @@ const PropertyDetailPage = async (props: PropertyDetailPageProps) => {
           property={property}
           similarProperties={similarProperties}
           marketStats={marketStats}
+          nearbyPlaces={nearbyPlaces}
         />
       </>
     )

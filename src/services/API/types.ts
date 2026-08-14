@@ -537,9 +537,13 @@ export interface ApiQueryResponse {
   pageSize: number
   count: number
   statistics: {
+    // Fields present depend on the aggregate prefixes requested via the
+    // `statistics` param (min-/max-/avg-/med-).
     listPrice?: {
-      min: string
-      max: string
+      min?: string
+      max?: string
+      avg?: number
+      med?: number
     }
     soldPrice?: ApiStatistic
     daysOnMarket?: ApiStatistic

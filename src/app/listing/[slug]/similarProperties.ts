@@ -35,15 +35,16 @@ export async function fetchMarketStats(
       city,
       status: 'A',
       listings: false,
-      statistics: 'listPrice',
+      // Aggregate-prefixed tokens — a bare field name 400s the request.
+      statistics: 'avg-listPrice,med-listPrice,avg-daysOnMarket',
       resultsPerPage: 1
     })
 
     if (!result?.statistics) return null
 
     return {
-      averagePrice: result.statistics?.soldPrice?.avg ?? null,
-      medianPrice: result.statistics?.soldPrice?.med ?? null,
+      averagePrice: result.statistics?.listPrice?.avg ?? null,
+      medianPrice: result.statistics?.listPrice?.med ?? null,
       totalActiveListings: result.count,
       pricePerSqft: null,
       averageDaysOnMarket: result.statistics?.daysOnMarket?.avg ?? null,

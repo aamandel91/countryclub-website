@@ -26,6 +26,7 @@ import { scorePropertyPage } from '@/utils/propertyPageScoring'
 import StructuredData from '@shared/StructuredData'
 
 import type { HistoryItemType, Property } from 'services/API'
+import { APIPlaces } from 'services/API'
 import {
   generatePropertyBreadcrumbJsonLd,
   generatePropertyJsonLd
@@ -128,11 +129,54 @@ export async function generateMetadata(
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ')
 
-  const title = `${titleStreet}, ${titleCity}, ${state.toUpperCase()} ${zip}`
-  const description = `View property details, price history, and market data for ${title}. Get notified when this home is listed for sale.`
+  const fullAddress = `${titleStreet}, ${titleCity}, ${state.toUpperCase()} ${zip}`
   const { active, pending, mostRecentSold } = categorizeListings(listings)
   const primaryProperty = active || pending || mostRecentSold || listings[0]
   const history = buildHistory(listings)
+
+  // Roadmap T7: title carries the MLS number; the layout template appends
+  // the brand name. Active descriptions lead with listing data; sold and
+  // off-market keep the notify framing.
+  const title = primaryProperty?.mlsNumber
+    ? `${fullAddress} | MLS# ${primaryProperty.mlsNumber}`
+    : fullAddress
+  const description = (() => {
+    const forSale = active || pending
+    if (forSale) {
+      const facts = [
+        forSale.details?.numBedrooms && `${forSale.details.numBedrooms} bed`,
+        forSale.details?.numBathrooms && `${forSale.details.numBathrooms} bath`,
+        forSale.details?.sqft &&
+          `${Number(forSale.details.sqft).toLocaleString('en-US')} sqft`
+      ]
+        .filter(Boolean)
+        .join(', ')
+      const photoCount = forSale.images?.length || 0
+      const listDate = forSale.listDate
+        ? new Date(forSale.listDate).toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          })
+        : null
+      const price = forSale.listPrice
+        ? `$${Math.round(parseFloat(forSale.listPrice)).toLocaleString('en-US')}`
+        : null
+      return `${fullAddress} - ${tenant.brand.siteName} has ${photoCount} photos of this ${facts} home${listDate ? ` listed on ${listDate}` : ''}${price ? ` for ${price}` : ''}.`
+    }
+    if (mostRecentSold?.soldPrice) {
+      const soldPrice = `$${Math.round(parseFloat(mostRecentSold.soldPrice)).toLocaleString('en-US')}`
+      const soldDate = mostRecentSold.soldDate
+        ? new Date(mostRecentSold.soldDate).toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric'
+          })
+        : null
+      return `${fullAddress} last sold${soldDate ? ` on ${soldDate}` : ''} for ${soldPrice}. View price history and market data, and get notified when this home is listed for sale.`
+    }
+    return `View property details, price history, and market data for ${fullAddress}. Get notified when this home is listed for sale.`
+  })()
 
   const pageScore = primaryProperty
     ? scorePropertyPage({
@@ -243,7 +287,7 @@ export default async function HomesPage(props: HomesPageProps) {
 
   // ─── Active listing: full PDP ──────────────────────────────────
   if (active) {
-    const [similarProperties, marketStats] = await Promise.all([
+    const [similarProperties, marketStats, nearbyPlaces] = await Promise.all([
       fetchSimilarProperties(active, 6).catch(() => []),
       active.address?.city && active.address?.state
         ? fetchMarketStats(
@@ -251,6 +295,12 @@ export default async function HomesPage(props: HomesPageProps) {
             active.address.state,
             active.boardId
           ).catch(() => null)
+        : Promise.resolve(null),
+      // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
+      active.map?.latitude && active.map?.longitude
+        ? APIPlaces.getPlaces(active.map.latitude, active.map.longitude).catch(
+            () => null
+          )
         : Promise.resolve(null)
     ])
 
@@ -272,6 +322,7 @@ export default async function HomesPage(props: HomesPageProps) {
           similarProperties={similarProperties}
           marketStats={marketStats}
           transactionHistory={history}
+          nearbyPlaces={nearbyPlaces}
         />
         <Container
           maxWidth="xl"

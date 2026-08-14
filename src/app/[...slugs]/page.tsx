@@ -112,6 +112,20 @@ interface CleanPageProps {
   params: Promise<{ slugs: string[] }>
 }
 
+// Roadmap T23 default meta-description formula: live count + median from the
+// same stats query that renders the page. Returns null when the data is
+// missing so callers keep their existing fallback copy. Admin-configured SEO
+// templates still override this.
+function liveStatsDescription(
+  areaLabel: string,
+  count: number,
+  median: number | null | undefined,
+  itemLabel = 'homes'
+): string | null {
+  if (!count || !median) return null
+  return `${tenant.brand.siteName} has ${count.toLocaleString('en-US')} ${itemLabel} for sale in ${areaLabel} with a median list price of ${formatPrice(median)}. Search every ${areaLabel} listing, updated every 15 minutes.`
+}
+
 // ---------------------------------------------------------------------------
 // Metadata
 // ---------------------------------------------------------------------------
@@ -191,8 +205,15 @@ async function generateAreaMetadata(
       if (!stConfig) return {}
       const marketLabel = activeMarkets[0]?.label ?? 'South Florida'
       let title = `${stConfig.label} for Sale in ${marketLabel} (${new Date().getFullYear()})`
-      let description = `Browse ${stConfig.label.toLowerCase()} for sale across ${marketLabel}. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
       const stats = await fetchListingStats({}, buildSubTypeFilters(stConfig))
+      let description =
+        liveStatsDescription(
+          marketLabel,
+          stats.count,
+          stats.med,
+          stConfig.label.toLowerCase()
+        ) ||
+        `Browse ${stConfig.label.toLowerCase()} for sale across ${marketLabel}. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
       const tctx: TemplateContext = {
         SUBTYPE: stConfig.label.replace(/s$/, ''),
         SUBTYPE_PLURAL: stConfig.label
@@ -236,7 +257,9 @@ async function generateAreaMetadata(
       })
       const countText = count > 0 ? `${count.toLocaleString('en-US')} ` : ''
       let title = `${countText}Homes for Sale in ${cityName}, FL (${new Date().getFullYear()})`
-      let description = `Browse ${countText}homes for sale in ${cityName}, FL. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
+      let description =
+        liveStatsDescription(`${cityName}, FL`, count, stats.med) ||
+        `Browse ${countText}homes for sale in ${cityName}, FL. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
       const tctx: TemplateContext = { CITY: cityName }
       if (count > 0) tctx.COUNT = count.toLocaleString('en-US')
       if (stats.avg) tctx.AVG_PRICE = formatPrice(stats.avg)
@@ -284,7 +307,14 @@ async function generateAreaMetadata(
       })
       const countText = count > 0 ? `${count.toLocaleString('en-US')} ` : ''
       let title = generateMetaTitle(cityName, stConfig.label, count)
-      let description = `Browse ${countText}${stConfig.label} for sale in ${cityName}, FL. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
+      let description =
+        liveStatsDescription(
+          `${cityName}, FL`,
+          count,
+          stats.med,
+          stConfig.label
+        ) ||
+        `Browse ${countText}${stConfig.label} for sale in ${cityName}, FL. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
       const tctx: TemplateContext = {
         CITY: cityName,
         SUBTYPE: stConfig.label.replace(/s$/, ''),
@@ -359,7 +389,9 @@ async function generateAreaMetadata(
       })
       const countText = count > 0 ? `${count.toLocaleString('en-US')} ` : ''
       let title = `${countText}Homes for Sale in ${cityName}, FL ${parsed.zip} (${new Date().getFullYear()})`
-      let description = `Browse ${countText}homes for sale in ${cityName} zip code ${parsed.zip}, FL. Updated daily.`
+      let description =
+        liveStatsDescription(`${cityName} ${parsed.zip}`, count, stats.med) ||
+        `Browse ${countText}homes for sale in ${cityName} zip code ${parsed.zip}, FL. Updated daily.`
       const tctx: TemplateContext = { CITY: cityName, ZIP: parsed.zip! }
       if (count > 0) tctx.COUNT = count.toLocaleString('en-US')
       if (stats.avg) tctx.AVG_PRICE = formatPrice(stats.avg)
@@ -403,7 +435,13 @@ async function generateAreaMetadata(
         hasCmsContent
       })
       let title = `Homes for Sale in ${neighborhoodName}, ${cityName}, FL`
-      let description = `Browse homes for sale in ${neighborhoodName}, ${cityName}, FL. View photos, prices, and property details.`
+      let description =
+        liveStatsDescription(
+          `${neighborhoodName}, ${cityName}`,
+          count,
+          stats.med
+        ) ||
+        `Browse homes for sale in ${neighborhoodName}, ${cityName}, FL. View photos, prices, and property details.`
       const tctx: TemplateContext = {
         CITY: cityName,
         NEIGHBORHOOD: neighborhoodName,
