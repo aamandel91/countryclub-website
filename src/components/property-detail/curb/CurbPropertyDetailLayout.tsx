@@ -39,6 +39,7 @@ import CurbOverview from './CurbOverview'
 import CurbSection from './CurbSection'
 import CurbSectionNav from './CurbSectionNav'
 import CurbSidebar from './CurbSidebar'
+import CurbSoldSimilars from './CurbSoldSimilars'
 import CurbThemeProvider from './CurbThemeProvider'
 import CurbTopBar from './CurbTopBar'
 import { curb } from './tokens'
@@ -78,6 +79,7 @@ interface CurbPropertyDetailLayoutProps {
   defaultInterestRate?: number
   transactionHistory?: HistoryItemType[]
   nearbyPlaces?: PlacesResponse | null
+  soldSimilars?: Property[]
 }
 
 const NAV_SECTIONS = [
@@ -89,7 +91,8 @@ const NAV_SECTIONS = [
   { id: 'market', label: 'Market Insights' },
   { id: 'faq', label: 'FAQ' },
   { id: 'calculator', label: 'Calculator' },
-  { id: 'nearby', label: 'Nearby Listings' }
+  { id: 'nearby', label: 'Nearby Listings' },
+  { id: 'sold-nearby', label: 'Recently Sold' }
 ]
 
 // Curbscout-style property details page: sticky top bar, breadcrumb + photo
@@ -100,7 +103,8 @@ const CurbPropertyDetailLayout: React.FC<CurbPropertyDetailLayoutProps> = ({
   marketStats,
   defaultInterestRate = 7.0,
   transactionHistory,
-  nearbyPlaces
+  nearbyPlaces,
+  soldSimilars = []
 }) => {
   const { toggle: toggleFavorite, find: findFavorite } = useFavorites()
   const { addProperty: addToRecentlyViewed } = useRecentlyViewed()
@@ -396,6 +400,11 @@ const CurbPropertyDetailLayout: React.FC<CurbPropertyDetailLayoutProps> = ({
                     </Box>
                   )}
                 </CurbSection>
+
+                <CurbSoldSimilars
+                  properties={soldSimilars}
+                  addressLabel={address.street}
+                />
               </Box>
             </Box>
 

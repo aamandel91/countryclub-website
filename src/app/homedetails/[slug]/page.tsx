@@ -8,6 +8,8 @@ import PropertyPageTemplate from '@/components/templates/PropertyPageTemplate'
 import StructuredData from '@shared/StructuredData'
 
 import { APIPlaces } from 'services/API'
+import PdpLinkMesh from '@/components/property-detail/PdpLinkMesh'
+import { fetchSoldSimilars } from 'services/soldSimilars'
 import { formatMetadata } from 'utils/properties'
 import {
   generatePropertyBreadcrumbJsonLd,
@@ -72,24 +74,28 @@ const PropertyDetailPage = async (props: PropertyDetailPageProps) => {
     const host = getProtocolHost(await headers())
     const propertyUrl = `${host}${generatePropertyUrl(property.address || {}, property.mlsNumber)}`
 
-    // Fetch similar properties, market stats, and nearby places in parallel
-    const [similarProperties, marketStats, nearbyPlaces] = await Promise.all([
-      fetchSimilarProperties(property, 6),
-      property.address?.city && property.address?.state
-        ? fetchMarketStats(
-            property.address.city,
-            property.address.state,
-            boardId
-          )
-        : Promise.resolve(null),
-      // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
-      property.map?.latitude && property.map?.longitude
-        ? APIPlaces.getPlaces(
-            property.map.latitude,
-            property.map.longitude
-          ).catch(() => null)
-        : Promise.resolve(null)
-    ])
+    // Fetch similar properties, market stats, nearby places, and recent
+    // solds in parallel
+    const [similarProperties, marketStats, nearbyPlaces, soldSimilars] =
+      await Promise.all([
+        fetchSimilarProperties(property, 6),
+        property.address?.city && property.address?.state
+          ? fetchMarketStats(
+              property.address.city,
+              property.address.state,
+              boardId
+            )
+          : Promise.resolve(null),
+        // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
+        property.map?.latitude && property.map?.longitude
+          ? APIPlaces.getPlaces(
+              property.map.latitude,
+              property.map.longitude
+            ).catch(() => null)
+          : Promise.resolve(null),
+        // Roadmap T9: recent solds in the same city and price band
+        fetchSoldSimilars(property, 6)
+      ])
 
     // Generate JSON-LD structured data for SEO
     const propertyJsonLd = generatePropertyJsonLd(property, propertyUrl)
@@ -104,6 +110,12 @@ const PropertyDetailPage = async (props: PropertyDetailPageProps) => {
           similarProperties={similarProperties}
           marketStats={marketStats}
           nearbyPlaces={nearbyPlaces}
+          soldSimilars={soldSimilars}
+        />
+        {/* Roadmap T5 + T47: link mesh above the footer */}
+        <PdpLinkMesh
+          county={property.address?.district}
+          city={property.address?.city}
         />
       </>
     )

@@ -35,6 +35,7 @@ interface PropertyPageTemplateProps {
   marketStats?: any
   transactionHistory?: HistoryItemType[]
   nearbyPlaces?: PlacesResponse | null
+  soldSimilars?: Property[]
 }
 
 const PropertyPageTemplate = ({
@@ -42,7 +43,8 @@ const PropertyPageTemplate = ({
   similarProperties,
   marketStats,
   transactionHistory,
-  nearbyPlaces
+  nearbyPlaces,
+  soldSimilars
 }: PropertyPageTemplateProps) => {
   const features = useFeatures()
   const noHeader = !features.pdpHeader
@@ -83,6 +85,7 @@ const PropertyPageTemplate = ({
             marketStats={marketStats}
             transactionHistory={transactionHistory}
             nearbyPlaces={nearbyPlaces}
+            soldSimilars={soldSimilars}
           />
         </PropertyDetailsProvider>
       </PropertyProvider>

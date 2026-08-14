@@ -27,6 +27,8 @@ import StructuredData from '@shared/StructuredData'
 
 import type { HistoryItemType, Property } from 'services/API'
 import { APIPlaces } from 'services/API'
+import { fetchSoldSimilars } from 'services/soldSimilars'
+import PdpLinkMesh from '@/components/property-detail/PdpLinkMesh'
 import {
   generatePropertyBreadcrumbJsonLd,
   generatePropertyJsonLd
@@ -287,22 +289,26 @@ export default async function HomesPage(props: HomesPageProps) {
 
   // ─── Active listing: full PDP ──────────────────────────────────
   if (active) {
-    const [similarProperties, marketStats, nearbyPlaces] = await Promise.all([
-      fetchSimilarProperties(active, 6).catch(() => []),
-      active.address?.city && active.address?.state
-        ? fetchMarketStats(
-            active.address.city,
-            active.address.state,
-            active.boardId
-          ).catch(() => null)
-        : Promise.resolve(null),
-      // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
-      active.map?.latitude && active.map?.longitude
-        ? APIPlaces.getPlaces(active.map.latitude, active.map.longitude).catch(
-            () => null
-          )
-        : Promise.resolve(null)
-    ])
+    const [similarProperties, marketStats, nearbyPlaces, soldSimilars] =
+      await Promise.all([
+        fetchSimilarProperties(active, 6).catch(() => []),
+        active.address?.city && active.address?.state
+          ? fetchMarketStats(
+              active.address.city,
+              active.address.state,
+              active.boardId
+            ).catch(() => null)
+          : Promise.resolve(null),
+        // Server-fetched so nearby place names reach the raw HTML (roadmap T3)
+        active.map?.latitude && active.map?.longitude
+          ? APIPlaces.getPlaces(
+              active.map.latitude,
+              active.map.longitude
+            ).catch(() => null)
+          : Promise.resolve(null),
+        // Roadmap T9: recent solds in the same city and price band
+        fetchSoldSimilars(active, 6)
+      ])
 
     let propertyJsonLd = null
     let breadcrumbJsonLd = null
@@ -323,6 +329,7 @@ export default async function HomesPage(props: HomesPageProps) {
           marketStats={marketStats}
           transactionHistory={history}
           nearbyPlaces={nearbyPlaces}
+          soldSimilars={soldSimilars}
         />
         <Container
           maxWidth="xl"
@@ -338,6 +345,11 @@ export default async function HomesPage(props: HomesPageProps) {
             variant="pdp"
           />
         </Container>
+        {/* Roadmap T5 + T47: link mesh above the footer */}
+        <PdpLinkMesh
+          county={active.address?.district}
+          city={active.address?.city}
+        />
         {process.env.NODE_ENV === 'development' && pageScore && (
           <Box
             sx={{
