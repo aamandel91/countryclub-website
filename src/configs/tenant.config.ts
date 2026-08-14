@@ -170,7 +170,34 @@ export interface TenantConfig {
   homepage?: {
     variant: 'clubFirst'
   }
+  // Roadmap T31: what this tenant generates and indexes. Every generator,
+  // sitemap, scorer, and link builder reads this — no page type or subtype
+  // ships without passing the scope check. Disabled page types stay
+  // reachable for users but render noindex,follow and drop from sitemaps
+  // and the link mesh (T62 Tier-2 demotion), discoverable only via /browse.
+  siteScope: {
+    // 'club-communities-only' scopes listing inventory to club communities
+    // (enforceable once the club-community table from T20/T56 exists).
+    listingFilter: 'club-communities-only' | 'all'
+    // Area page types this tenant generates AND indexes.
+    pageTypes: AreaScopePageType[]
+    // Enabled subtype slugs (from page-generation subTypes[]).
+    subTypes: string[]
+    // City page H1/meta framing.
+    cityPageFraming: 'club' | 'general'
+    // Sister-site handoff target for T38 cross-links.
+    crossDomainPartner?: { name: string; url: string }
+  }
 }
+
+// Page-type keys as parsed by [...slugs] (plus the global subtype pages).
+export type AreaScopePageType =
+  | 'property-type'
+  | 'city'
+  | 'city-subtype'
+  | 'city-zip'
+  | 'city-neighborhood'
+  | 'city-schools'
 
 const TENANTS = {
   floridahomefinder,

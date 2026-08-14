@@ -159,5 +159,34 @@ export const tenant: TenantConfig = {
       { label: 'About', href: '/about' },
       { label: 'Contact', href: '/contact' }
     ]
+  },
+  // Roadmap T31 tenant scoping. FCCH wins on topical density: no zip or
+  // school pages (FHF's footprint), and the off-brand subtype set (rentals,
+  // land, foreclosures, fha/va, no-hoa, etc.) is disabled per the Phase 6
+  // matrix. 'country-club' subtype is off — the whole site is the club
+  // layer, a dedicated subtype page would be a thin duplicate.
+  siteScope: {
+    // Flips to 'club-communities-only' once the club-community table
+    // (T20/T56) exists to enforce it against.
+    listingFilter: 'all',
+    pageTypes: ['property-type', 'city', 'city-subtype', 'city-neighborhood'],
+    subTypes: [
+      'single-family-homes',
+      'condos',
+      'townhomes',
+      'luxury',
+      'waterfront',
+      'pool-homes',
+      'new-construction',
+      '55-plus',
+      'gated-communities',
+      'one-story',
+      'two-story'
+    ],
+    cityPageFraming: 'club',
+    crossDomainPartner: {
+      name: 'FloridaHomeFinder.com',
+      url: 'https://www.floridahomefinder.com'
+    }
   }
 }

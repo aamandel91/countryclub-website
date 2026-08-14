@@ -117,5 +117,48 @@ export const tenant: TenantConfig = {
     ogImage: {
       fontFamily: 'sans-serif'
     }
+  },
+  // Roadmap T31 tenant scoping. FHF wins on footprint: every page type and
+  // the full subtype set, general framing, cross-linking FCCH for the club
+  // vertical it doesn't chase (T38).
+  siteScope: {
+    listingFilter: 'all',
+    pageTypes: [
+      'property-type',
+      'city',
+      'city-subtype',
+      'city-zip',
+      'city-neighborhood',
+      'city-schools'
+    ],
+    subTypes: [
+      'single-family-homes',
+      'condos',
+      'townhomes',
+      'multi-family',
+      'luxury',
+      'waterfront',
+      'pool-homes',
+      'new-construction',
+      '55-plus',
+      'gated-communities',
+      'no-hoa',
+      'ocean-access',
+      'country-club',
+      'one-story',
+      'two-story',
+      'foreclosures',
+      'one-acre-plus',
+      'fha-approved',
+      'va-approved',
+      'pet-friendly-condos',
+      'rentals',
+      'land'
+    ],
+    cityPageFraming: 'general',
+    crossDomainPartner: {
+      name: 'FloridaCountryClubHomes.com',
+      url: 'https://www.floridacountryclubhomes.com'
+    }
   }
 }

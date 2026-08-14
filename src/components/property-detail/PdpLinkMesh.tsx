@@ -15,6 +15,7 @@ import React from 'react'
 import { unstable_cache } from 'next/cache'
 
 import { subTypes } from '@configs/page-generation'
+import { tenant } from '@/configs/tenant.config'
 
 import {
   buildSubTypeFilters,
@@ -69,10 +70,14 @@ async function buildMeshData(
     )
   ).filter((link) => link.count > 0)
 
-  // Block 2: popular searches (subtype pages) in this city
+  // Block 2: popular searches (subtype pages) in this city — tenant-scoped
+  // subtypes only (T31); out-of-scope pages are noindexed and never meshed.
+  const scopedSubTypes = subTypes.filter((st) =>
+    tenant.siteScope.subTypes.includes(st.slug)
+  )
   const searches: MeshLink[] = (
     await Promise.all(
-      subTypes.map(async (st): Promise<MeshLink | null> => {
+      scopedSubTypes.map(async (st): Promise<MeshLink | null> => {
         const stats = await fetchListingStats(
           { city },
           buildSubTypeFilters(st)

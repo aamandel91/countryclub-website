@@ -1,3 +1,4 @@
+import React from 'react'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import ReactMarkdown from 'react-markdown'
@@ -41,6 +42,7 @@ import {
   fetchListingStats,
   fetchSubTypeCount,
   fetchZipCodesForCity,
+  findCommunityNameCollisions,
   formatPrice
 } from 'services/pageGeneration'
 import { renderSeoMeta, type TemplateContext } from 'services/seoMetaTemplates'
@@ -110,6 +112,22 @@ function buildBreadcrumbs(
 
 interface CleanPageProps {
   params: Promise<{ slugs: string[] }>
+}
+
+// Roadmap T31: page types outside the tenant's scope stay reachable for
+// users but demote to noindex,follow (T62 Tier-2) regardless of score.
+// Disabled subtype slugs demote the same way.
+function scopedRobots(
+  pageType: (typeof tenant.siteScope.pageTypes)[number],
+  scoreDirective: string,
+  subTypeSlug?: string
+): string {
+  const scope = tenant.siteScope
+  if (!scope.pageTypes.includes(pageType)) return 'noindex, follow'
+  if (subTypeSlug && !scope.subTypes.includes(subTypeSlug)) {
+    return 'noindex, follow'
+  }
+  return scoreDirective
 }
 
 // Roadmap T23 default meta-description formula: live count + median from the
@@ -232,6 +250,7 @@ async function generateAreaMetadata(
       return {
         title,
         description,
+        robots: scopedRobots('property-type', 'index, follow', stConfig.slug),
         alternates: { canonical: `${baseUrl}/${parsed.subType}` },
         openGraph: {
           title,
@@ -256,7 +275,11 @@ async function generateAreaMetadata(
         hasCmsContent
       })
       const countText = count > 0 ? `${count.toLocaleString('en-US')} ` : ''
-      let title = `${countText}Homes for Sale in ${cityName}, FL (${new Date().getFullYear()})`
+      // T31/T60: club-framed tenants lead city pages with the club angle.
+      const clubFramed = tenant.siteScope.cityPageFraming === 'club'
+      let title = clubFramed
+        ? `${cityName}, FL Country Club Communities & Homes for Sale`
+        : `${countText}Homes for Sale in ${cityName}, FL (${new Date().getFullYear()})`
       let description =
         liveStatsDescription(`${cityName}, FL`, count, stats.med) ||
         `Browse ${countText}homes for sale in ${cityName}, FL. View photos, prices, and property details. Updated daily on ${tenant.brand.siteName}.`
@@ -275,7 +298,7 @@ async function generateAreaMetadata(
       return {
         title,
         description,
-        robots: pageScore.indexDirective,
+        robots: scopedRobots('city', pageScore.indexDirective),
         alternates: { canonical: `${baseUrl}/${parsed.city}` },
         openGraph: {
           title,
@@ -334,7 +357,11 @@ async function generateAreaMetadata(
       return {
         title,
         description,
-        robots: pageScore.indexDirective,
+        robots: scopedRobots(
+          'city-subtype',
+          pageScore.indexDirective,
+          stConfig.slug
+        ),
         alternates: {
           canonical: `${baseUrl}/${parsed.city}/${parsed.subType}`
         },
@@ -364,7 +391,7 @@ async function generateAreaMetadata(
       return {
         title,
         description,
-        robots: pageScore.indexDirective,
+        robots: scopedRobots('city-schools', pageScore.indexDirective),
         openGraph: {
           title,
           description,
@@ -407,7 +434,7 @@ async function generateAreaMetadata(
       return {
         title,
         description,
-        robots: pageScore.indexDirective,
+        robots: scopedRobots('city-zip', pageScore.indexDirective),
         openGraph: {
           title,
           description,
@@ -461,7 +488,7 @@ async function generateAreaMetadata(
       return {
         title,
         description,
-        robots: pageScore.indexDirective,
+        robots: scopedRobots('city-neighborhood', pageScore.indexDirective),
         openGraph: {
           title,
           description,
@@ -1140,12 +1167,45 @@ async function renderNeighborhoodPage(
 ) {
   const neighborhoodName = slugToDisplayName(parsed.neighborhood || '')
   const breadcrumbItems = buildBreadcrumbs(parsed, cityName, baseUrl)
-  const count = await fetchListingCount(cityName)
+  const [count, communityStats, nameCollisions] = await Promise.all([
+    fetchListingCount(cityName),
+    // T18: live stats for the computed intro paragraph
+    fetchListingStats({ city: cityName, neighborhood: neighborhoodName }),
+    // T28: same-named communities in other cities
+    findCommunityNameCollisions(neighborhoodName, cityName).catch(
+      () => [] as string[]
+    )
+  ])
   const pageScore = scoreAreaPage({
     pageType: 'neighborhood',
     listingCount: count,
     hasCmsContent
   })
+
+  // T18: data-computed opening paragraph — clauses render only when the
+  // feed carries the value (standing rule: no zeros or nulls).
+  const introClauses: string[] = []
+  if (communityStats.count > 0) {
+    introClauses.push(
+      `${neighborhoodName} currently has ${communityStats.count.toLocaleString('en-US')} ${communityStats.count === 1 ? 'home' : 'homes'} for sale`
+    )
+    if (
+      communityStats.min > 0 &&
+      communityStats.max > 0 &&
+      communityStats.min !== communityStats.max
+    ) {
+      introClauses.push(
+        `ranging in price from approximately ${formatPrice(communityStats.min)} to ${formatPrice(communityStats.max)}`
+      )
+    }
+    if (communityStats.med > 0) {
+      introClauses.push(
+        `with a median list price of ${formatPrice(communityStats.med)}`
+      )
+    }
+  }
+  const computedIntro =
+    introClauses.length > 0 ? `${introClauses.join(', ')}.` : null
 
   return (
     <PageTemplate>
@@ -1168,10 +1228,27 @@ async function renderNeighborhoodPage(
           >
             {neighborhoodName} in {cityName}, FL
           </Typography>
-          <Typography variant="body1" color="text.secondary" sx={{ mb: 3 }}>
-            Explore homes for sale in the {neighborhoodName} neighborhood of{' '}
-            {cityName}, Florida.
+          <Typography variant="body1" color="text.secondary" sx={{ mb: 1 }}>
+            {computedIntro ||
+              `Explore homes for sale in the ${neighborhoodName} neighborhood of ${cityName}, Florida.`}
           </Typography>
+
+          {/* T28: disambiguation crosslinks for same-named communities */}
+          {nameCollisions.length > 0 && (
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              Looking for {neighborhoodName} somewhere else?{' '}
+              {nameCollisions.map((otherCity, i) => (
+                <React.Fragment key={otherCity}>
+                  {i > 0 && ' · '}
+                  <Link
+                    href={`/${otherCity.toLowerCase().replace(/\s+/g, '-')}/${(parsed.neighborhood || '').toLowerCase()}`}
+                  >
+                    {neighborhoodName} in {otherCity}
+                  </Link>
+                </React.Fragment>
+              ))}
+            </Typography>
+          )}
 
           {/* Property Listings */}
           <ListingsGrid

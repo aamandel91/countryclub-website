@@ -217,21 +217,31 @@ async function generatePagesCities(): Promise<SitemapEntry[]> {
 async function generatePagesSubtypes(): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = []
 
+  // Roadmap T31: only tenant-scoped subtypes enter sitemaps.
+  const scope = tenant.siteScope
+  const scopedSubTypes = subTypes.filter((st) =>
+    scope.subTypes.includes(st.slug)
+  )
+
   // Global property-type aggregate pages: /condos, /single-family-homes, etc.
-  for (const st of subTypes) {
-    entries.push({
-      url: `${BASE_URL}/${st.slug}`,
-      changefreq: 'monthly',
-      priority: 0.7
-    })
+  if (scope.pageTypes.includes('property-type')) {
+    for (const st of scopedSubTypes) {
+      entries.push({
+        url: `${BASE_URL}/${st.slug}`,
+        changefreq: 'monthly',
+        priority: 0.7
+      })
+    }
   }
+
+  if (!scope.pageTypes.includes('city-subtype')) return entries
 
   try {
     for (const county of targetCounties) {
       const cities = await fetchCountyCities(county)
       for (const city of cities) {
         const citySlug = city.name.toLowerCase().replace(/\s+/g, '-')
-        for (const st of subTypes) {
+        for (const st of scopedSubTypes) {
           const stCount = await fetchSubTypeCount(city.name, st)
           const stScore = scoreAreaPage({
             pageType: 'subType',

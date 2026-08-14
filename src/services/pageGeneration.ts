@@ -77,6 +77,46 @@ export async function fetchCityNeighborhoods(
 }
 
 /**
+ * Roadmap T28: find other cities carrying a community with the same name.
+ * Case-insensitive match against the locations tree, excluding the current
+ * city; used to render disambiguation crosslinks between the sibling pages.
+ */
+export async function findCommunityNameCollisions(
+  neighborhoodName: string,
+  excludeCity: string
+): Promise<string[]> {
+  try {
+    const response = await APISearch.fetchLocations()
+    if (!response) return []
+
+    const target = neighborhoodName.toLowerCase()
+    const exclude = excludeCity.toLowerCase()
+    const cities: string[] = []
+
+    for (const board of response.boards) {
+      for (const cls of board.classes) {
+        for (const area of cls.areas) {
+          for (const city of area.cities) {
+            if (!city.name || city.name.toLowerCase() === exclude) continue
+            const hasMatch = (city.neighborhoods ?? []).some(
+              (n: ApiNeighborhood) => n.name?.toLowerCase() === target
+            )
+            if (hasMatch && !cities.includes(city.name)) {
+              cities.push(city.name)
+            }
+          }
+        }
+      }
+    }
+
+    return cities
+  } catch (error) {
+    console.error('[pageGeneration] findCommunityNameCollisions error', error)
+    return []
+  }
+}
+
+/**
  * Build search API query parameters from a sub-type config.
  */
 function buildSubTypeFilters(subType: SubTypeConfig): Record<string, unknown> {
